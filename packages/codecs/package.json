@@ -1,0 +1,49 @@
+{
+  "name": "@gsrjs/codecs",
+  "version": "0.1.0",
+  "description": "gsr: decompressors and compressors: LZ4 (block, frame), deflate/zlib, LZO1X, data pack format",
+  "keywords": [
+    "gsr",
+    "game",
+    "save",
+    "lz4",
+    "lzo",
+    "inflate"
+  ],
+  "license": "MIT",
+  "author": "Alexander Shibisty",
+  "homepage": "https://github.com/shibisty/gsr/tree/main/packages/codecs#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shibisty/gsr.git",
+    "directory": "packages/codecs"
+  },
+  "bugs": {
+    "url": "https://github.com/shibisty/gsr/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "gsr-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs"
+  },
+  "devDependencies": {
+    "@gsrjs/test-utils": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

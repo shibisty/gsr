@@ -1,0 +1,16 @@
+{
+  "name": "@gsrjs/esp",
+  "version": "0.1.0",
+  "description": "gsr: shared Bethesda code: RefID, .esm/.esp/.esl plugins, .strings, BSA, object names, changeForm table",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publish": {
+    "include": [
+      "src",
+      "README.md",
+      "LICENSE"
+    ]
+  }
+}

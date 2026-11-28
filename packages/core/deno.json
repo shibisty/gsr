@@ -1,0 +1,29 @@
+{
+  "name": "@gsrjs/core",
+  "version": "0.1.0",
+  "description": "gsr: the core: game module API, universal save document model, registry, binary reader/writer, edit model, i18n",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./binary": "./src/binary.ts",
+    "./catalog": "./src/catalog.ts",
+    "./edit": "./src/edit.ts",
+    "./i18n": "./src/i18n.ts",
+    "./images": "./src/images.ts",
+    "./map": "./src/map.ts",
+    "./model": "./src/model.ts",
+    "./plugin": "./src/plugin.ts",
+    "./registry": "./src/registry.ts",
+    "./relief": "./src/relief.ts",
+    "./snapshot": "./src/snapshot.ts",
+    "./table": "./src/table.ts",
+    "./text": "./src/text.ts"
+  },
+  "publish": {
+    "include": [
+      "src",
+      "README.md",
+      "LICENSE"
+    ]
+  }
+}

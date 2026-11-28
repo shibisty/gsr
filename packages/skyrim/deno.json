@@ -1,0 +1,17 @@
+{
+  "name": "@gsrjs/skyrim",
+  "version": "0.1.0",
+  "description": "gsr: The Elder Scrolls V: Skyrim (LE) saves (.ess): reading, editing, writing",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ess": "./src/ess.ts"
+  },
+  "publish": {
+    "include": [
+      "src",
+      "README.md",
+      "LICENSE"
+    ]
+  }
+}

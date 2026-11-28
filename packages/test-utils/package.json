@@ -1,0 +1,14 @@
+{
+  "name": "@gsrjs/test-utils",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "gsr: synthetic saves for tests",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@gsrjs/codecs": "^0.1.0",
+    "@gsrjs/core": "^0.1.0"
+  }
+}

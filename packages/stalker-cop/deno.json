@@ -1,0 +1,16 @@
+{
+  "name": "@gsrjs/stalker-cop",
+  "version": "0.1.0",
+  "description": "gsr: S.T.A.L.K.E.R.: Call of Pripyat saves (.sav/.scop, OpenXRay), player from .player.ltx",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publish": {
+    "include": [
+      "src",
+      "README.md",
+      "LICENSE"
+    ]
+  }
+}

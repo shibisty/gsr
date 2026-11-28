@@ -1,0 +1,54 @@
+{
+  "name": "@gsrjs/esp",
+  "version": "0.1.0",
+  "description": "gsr: shared Bethesda code: RefID, .esm/.esp/.esl plugins, .strings, BSA, object names, changeForm table",
+  "keywords": [
+    "gsr",
+    "game",
+    "save",
+    "bethesda",
+    "esp",
+    "esm",
+    "bsa"
+  ],
+  "license": "MIT",
+  "author": "Alexander Shibisty",
+  "homepage": "https://github.com/shibisty/gsr/tree/main/packages/esp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shibisty/gsr.git",
+    "directory": "packages/esp"
+  },
+  "bugs": {
+    "url": "https://github.com/shibisty/gsr/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "gsr-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs"
+  },
+  "dependencies": {
+    "@gsrjs/core": "^0.1.0",
+    "@gsrjs/codecs": "^0.1.0"
+  },
+  "devDependencies": {
+    "@gsrjs/test-utils": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

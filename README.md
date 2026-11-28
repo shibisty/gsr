@@ -1,0 +1,126 @@
+# gsr — Game Save Reader
+
+[![Patreon](https://c5.patreon.com/external/logo/become_a_patron_button.png)](https://www.patreon.com/cw/shibisty)
+
+A TypeScript library for reading, editing and writing game save files: a small core and one package per game. It runs in the browser, in a Web Worker and in Node ≥ 20. The Game Save Viewer browser extension (Chrome / Firefox), a separate `ext-gs` repository, is built on this library.
+
+Packages are published under the `@gsrjs` scope on [npm](https://www.npmjs.com/org/gsrjs) and on [JSR](https://jsr.io/@gsrjs) (Deno, Bun, Node).
+
+A save is unique to a game, so the package unit is the game, not the engine: one package = one `SaveGame`, and the game `id` equals the package name (`@gsrjs/vtmb` → `vtmb`). When several games share a format, the parsing code lives in the package of the first game of that format and the others take it from there (`@gsrjs/skyrimse` → `@gsrjs/skyrim`, `@gsrjs/falloutnv` → `@gsrjs/fallout3`, `@gsrjs/stalker-cs` / `-cop` → `@gsrjs/stalker-soc`).
+
+```sh
+npm i @gsrjs/core @gsrjs/vtmb             # npm
+deno add jsr:@gsrjs/core jsr:@gsrjs/vtmb  # Deno / JSR
+```
+
+```ts
+import { createRegistry } from '@gsrjs/core';
+import { allGames } from '@gsrjs/all';
+
+const registry = createRegistry(allGames);
+const doc = await registry.open({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) });
+console.log(doc.game, doc.title);          // 'vtmb', 'Alexa · Ventrue · Santa Monica (Hub) · 01:18'
+for (const row of doc.summary) console.log(row.label, row.value);
+
+// editing: fields with ranges, then a rebuilt file
+doc.edit?.set('attribute:strength', 5);
+const bytes = await doc.edit?.build();
+```
+
+## Packages
+
+### Foundation
+
+| Package | Contents |
+|---|---|
+| `@gsrjs/core` | game module API (`SaveGame`), save document model (`SaveDocument`), registry and detection, binary reader/writer, edit model, snapshots and diffs, world maps and relief, i18n |
+| `@gsrjs/codecs` | LZ4, deflate / zlib, LZO1X, the `GSVPACK1` data pack format |
+| `@gsrjs/esp` | shared Bethesda code: RefID, plugins, `.strings`, BSA, names, changeForms, world/plan reading, quest flow, script bytecode |
+| `@gsrjs/all` | every game: `allGames` |
+
+### Games
+
+| Package | Game | Format |
+|---|---|---|
+| `@gsrjs/skyrim` | The Elder Scrolls V: Skyrim (LE) | `.ess` v9 |
+| `@gsrjs/skyrimse` | Skyrim Special / Anniversary Edition | `.ess` v12 (LZ4 / zlib) |
+| `@gsrjs/fallout3` | Fallout 3 | `.fos` |
+| `@gsrjs/falloutnv` | Fallout: New Vegas (built-in map, plans, catalog) | `.fos` |
+| `@gsrjs/stalker-soc` | S.T.A.L.K.E.R.: Shadow of Chernobyl (built-in data) | `.sav` (original, OpenXRay) |
+| `@gsrjs/stalker-cs` | S.T.A.L.K.E.R.: Clear Sky | `.sav` |
+| `@gsrjs/stalker-cop` | S.T.A.L.K.E.R.: Call of Pripyat | `.sav` / `.scop` + `.player.ltx` |
+| `@gsrjs/vtmb` | Vampire: The Masquerade – Bloodlines (built-in data and level maps) | `.sav` (original, Unofficial Patch) |
+
+Built-in game data (names, maps, catalogs) ships in each game package as `data/*.gsvpack` and is loaded lazily with `fetch(new URL('../data/…', import.meta.url))`; it is built from the game files by the scripts in `tools/`.
+
+## Repository layout
+
+```
+gsr/
+  packages/
+    core/  codecs/  esp/  all/  test-utils/
+    skyrim/  skyrimse/  fallout3/  falloutnv/  stalker-soc/  stalker-cs/  stalker-cop/  vtmb/
+  scripts/             build-package.mjs (one package), build-packages.mjs (all, by dependency),
+                       publish-packages.mjs (npm), jsr-config.mjs (deno.json for JSR), jsr-publish.mjs (JSR in batches)
+  deno.json            Deno workspace for JSR (generated, like packages/*/deno.json)
+  tools/               builders of the built-in data packs: fnv-pack, soc-pack, vtmb-pack (+ maps.py, Python/numpy), fnv-scan
+  docs/ARCHITECTURE.md design: layers, the game module API, the document model
+  docs/VERSIONING.md   snapshots and save history
+  tsconfig.base.json   shared TypeScript settings (customConditions: gsr-source)
+  vite.config.ts       Vite/vite-node: packages from sources
+  vitest.config.ts     tests of every package
+```
+
+Commands (Node.js ≥ 20.19):
+
+```sh
+npm install          # links the workspace packages: node_modules/@gsrjs/* -> packages/*
+npm run typecheck
+npm test             # Vitest across all packages
+npm run build        # each package separately, in dependency order: packages/*/dist
+npm run check        # everything together
+```
+
+Tests on real saves are skipped unless a folder is given: `GSV_FNV_SAVES`, `GSV_FNV_DATA`, `GSV_SOC_SAVES`, `GSV_CS_SAVES`, `GSV_COP_SAVES`, `GSV_VTMB_SAVES` (several folders separated by `;`).
+
+### Development and build
+
+- The first condition in every package's `exports` is `gsr-source` → `src/*.ts`. `tsconfig.base.json`, `vite.config.ts` and `vitest.config.ts` enable it, so during development and in tests packages are taken straight from sources, without a build. An application that uses the packages from a working copy (like `ext-gs`) enables the same condition in its Vite (`resolve.conditions: ['gsr-source', ...]`) and `tsconfig` (`customConditions`).
+- `npm run build` builds every publishable package: per-file ES modules (Vite, `preserveModules`, other `@gsrjs/*` are external) and `.d.ts` (tsc against the neighbours' `dist`). A published package ships `dist`, `data` (if any), `README.md` and `LICENSE`.
+- Package sources import other packages only by name.
+
+## License
+
+MIT — [LICENSE](LICENSE).
+
+## Versions
+
+All packages are released together under one version, starting with `0.1.0`.
+
+Releasing (requires rights to the `gsrjs` npm organization):
+
+```sh
+npm login
+npm run release:dry   # build and a dry-run publish: what goes into each package
+npm run release       # types, tests, build and publishing of every package in dependency order
+```
+
+`scripts/publish-packages.mjs` skips versions already in the registry, so after a failure (for example an expired 2FA code) it can be run again. Arguments are passed to `npm publish`: `npm run release -- --otp=123456`. A new version: bump `version` in every `packages/*/package.json` and in the `^…` dependencies between them, then `npm run jsr:config`. While the version is `0.x`, a minor version may break the API.
+
+### JSR (Deno)
+
+JSR publishes the TypeScript sources (`src`, plus `data`), not `dist`: Deno, Bun and Node with `npx jsr` take them as they are, and JSR generates `.d.ts` and documentation itself. `packages/*/deno.json` and the root `deno.json` workspace are generated from `package.json` (name, version, description, `exports` with the `gsr-source` condition) — after changing them run `npm run jsr:config` and commit the result.
+
+```sh
+npm run jsr:config    # regenerate deno.json
+npm run jsr:dry       # check: types, "slow types" (an explicit type on every export), the file list of each package
+npm run jsr:publish   # types, tests and publishing (asks to sign in to jsr.io in the browser)
+```
+
+`deno` comes as a devDependency (`npx deno …`). `scripts/jsr-publish.mjs` asks jsr.io what is already there, takes the unpublished packages in dependency order (JSR lets a scope create at most 20 new packages a week, `--max N`; gsr has 12), narrows the workspace to them for the run (already published packages come from JSR) and prints what is left. Arguments after `--` go to `deno publish`: `node scripts/jsr-publish.mjs -- --dry-run`. The public API must not use "slow types": exported functions need a return type, exported constants and class fields a type. Sources import without extensions; `deno publish` rewrites such imports to real paths (`unstable: ["sloppy-imports"]` in `deno.json`).
+
+Before the first publication the scope must exist on jsr.io: create `@gsrjs` at [jsr.io/new](https://jsr.io/new); for every package that does not exist yet `deno publish` prints a link to create it and waits. Publishing from GitHub Actions without a token: link each package to the `shibisty/gsr` repository in its settings on jsr.io, then the `JSR` workflow (`.github/workflows/jsr.yml`, run manually or on a `v*` tag) publishes with provenance.
+
+[![Patreon](https://c5.patreon.com/external/logo/become_a_patron_button.png)](https://www.patreon.com/cw/shibisty)
+
+If this project helps you, consider supporting its development on Patreon ❤️

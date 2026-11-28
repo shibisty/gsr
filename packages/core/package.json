@@ -1,0 +1,54 @@
+{
+  "name": "@gsrjs/core",
+  "version": "0.1.0",
+  "description": "gsr: the core: game module API, universal save document model, registry, binary reader/writer, edit model, i18n",
+  "keywords": [
+    "gsr",
+    "game",
+    "save",
+    "save",
+    "savegame",
+    "parser"
+  ],
+  "license": "MIT",
+  "author": "Alexander Shibisty",
+  "homepage": "https://github.com/shibisty/gsr/tree/main/packages/core#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shibisty/gsr.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/shibisty/gsr/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "gsr-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./*": {
+      "gsr-source": "./src/*.ts",
+      "types": "./dist/*.d.ts",
+      "import": "./dist/*.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs"
+  },
+  "devDependencies": {
+    "@gsrjs/test-utils": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
