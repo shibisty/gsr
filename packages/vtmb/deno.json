@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/vtmb",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "gsr: Vampire: The Masquerade – Bloodlines saves (.sav, original and Unofficial Patch): character, quests, inventory, Python globals, level maps, editing",
   "license": "MIT",
   "exports": {

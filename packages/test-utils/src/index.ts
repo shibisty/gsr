@@ -6,3 +6,4 @@ export * from './lzo-vectors';
 export * from './esm';
 
 export const b64 = (s: string): Uint8Array => Uint8Array.from(Buffer.from(s, 'base64'));
+export * from './hpl';

@@ -23,7 +23,12 @@ import { stalkerCop } from '@gsrjs/stalker-cop';
 import { stalkerCs } from '@gsrjs/stalker-cs';
 import { stalkerSoc } from '@gsrjs/stalker-soc';
 import { vtmb } from '@gsrjs/vtmb';
+import { penumbraOverture } from '@gsrjs/penumbra-overture';
+import { penumbraBlackPlague } from '@gsrjs/penumbra-black-plague';
+import { penumbraRequiem } from '@gsrjs/penumbra-requiem';
+import { amnesiaTdd } from '@gsrjs/amnesia-tdd';
+import { amnesiaAmfp } from '@gsrjs/amnesia-amfp';
 
-export const allGames: SaveGame[] = [skyrim, skyrimse, fallout3, falloutnv, stalkerSoc, stalkerCs, stalkerCop, vtmb];
-export { fallout3, falloutnv, skyrim, skyrimse, stalkerCop, stalkerCs, stalkerSoc, vtmb };
+export const allGames: SaveGame[] = [skyrim, skyrimse, fallout3, falloutnv, stalkerSoc, stalkerCs, stalkerCop, vtmb, penumbraOverture, penumbraBlackPlague, penumbraRequiem, amnesiaTdd, amnesiaAmfp];
+export { fallout3, falloutnv, skyrim, skyrimse, stalkerCop, stalkerCs, stalkerSoc, vtmb, penumbraOverture, penumbraBlackPlague, penumbraRequiem, amnesiaTdd, amnesiaAmfp };
 export default allGames;

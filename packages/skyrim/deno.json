@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/skyrim",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "gsr: The Elder Scrolls V: Skyrim (LE) saves (.ess): reading, editing, writing",
   "license": "MIT",
   "exports": {

@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/stalker-soc",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "gsr: S.T.A.L.K.E.R. saves (.sav/.scop, original and OpenXRay): ALife objects, registries, built-in game data, editing",
   "license": "MIT",
   "exports": {

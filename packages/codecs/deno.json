@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/codecs",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "gsr: decompressors and compressors: LZ4 (block, frame), deflate/zlib, LZO1X, data pack format",
   "license": "MIT",
   "exports": {
