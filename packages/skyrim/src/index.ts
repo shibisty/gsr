@@ -1,3 +1,19 @@
+/**
+ * The Elder Scrolls V: Skyrim (LE) saves (`.ess` v9): reading, header and Misc Stats editing, writing.
+ *
+ * Part of gsr — Game Save Reader: https://github.com/shibisty/gsr
+ *
+ * ```ts
+ * import { createRegistry } from '@gsrjs/core';
+ * import { skyrim } from '@gsrjs/skyrim';
+ *
+ * const registry = createRegistry([skyrim]);
+ * const doc = await registry.open({ name: 'quicksave.ess', bytes });
+ * console.log(doc.title, doc.summary);
+ * ```
+ *
+ * @module
+ */
 // @gsrjs/skyrim — The Elder Scrolls V: Skyrim (Legendary Edition, .ess v9). Разбор, запись и правка .ess — здесь же,
 // Skyrim Special Edition берёт их отсюда.
 import type { SaveGame } from '@gsrjs/core';

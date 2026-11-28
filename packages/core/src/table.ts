@@ -1,3 +1,8 @@
+/**
+ * A simple searchable entity table for `SaveDocument.tables`.
+ *
+ * @module
+ */
 // Помощник для таблиц сущностей: строки считаются один раз, поиск по выбранным колонкам, фильтры по точному совпадению.
 import type { Column, EntityTable, FilterDef, Scalar, TableQuery } from './model';
 

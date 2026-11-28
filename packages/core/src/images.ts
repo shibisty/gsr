@@ -1,3 +1,8 @@
+/**
+ * Image helpers for save screenshots (DDS DXT1 and raw pixels).
+ *
+ * @module
+ */
 // Картинки сохранений: скриншот в заголовке (RGB/RGBA) и DDS DXT1 рядом с сейвом (S.T.A.L.K.E.R.).
 
 export interface SaveImage { width: number; height: number; /** RGBA, 4 байта на пиксель. */ rgba: Uint8Array }

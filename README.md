@@ -115,7 +115,10 @@ JSR publishes the TypeScript sources (`src`, plus `data`), not `dist`: Deno, Bun
 npm run jsr:config    # regenerate deno.json
 npm run jsr:dry       # check: types, "slow types" (an explicit type on every export), the file list of each package
 npm run jsr:publish   # types, tests and publishing (asks to sign in to jsr.io in the browser)
+npm run jsr:meta      # package settings on jsr.io: description, readme source, runtimes (JSR_TOKEN=…; --github links the repository)
 ```
+
+`deno publish` does not take the package description from `deno.json`: on JSR it is a package setting. `scripts/jsr-meta.mjs` sets it from `package.json` (without the `gsr:` prefix, ≤ 250 characters) through the management API, together with `readmeSource: readme` (the package page shows `README.md`), runtime compatibility (browser, Deno, Node, Bun) and, with `--github`, the linked `shibisty/gsr` repository. It needs a personal access token of a scope member (jsr.io → account → Tokens): `JSR_TOKEN=… npm run jsr:meta`; `-- --dry-run` prints the requests, `-- --only core,vtmb` limits the packages. Every package entry point also has a module doc (`@module` JSDoc) with an example, which JSR shows on the docs page.
 
 `deno` comes as a devDependency (`npx deno …`). `scripts/jsr-publish.mjs` asks jsr.io what is already there, takes the unpublished packages in dependency order (JSR lets a scope create at most 20 new packages a week, `--max N`; gsr has 12), narrows the workspace to them for the run (already published packages come from JSR) and prints what is left. Arguments after `--` go to `deno publish`: `node scripts/jsr-publish.mjs -- --dry-run`. The public API must not use "slow types": exported functions need a return type, exported constants and class fields a type. Sources import without extensions; `deno publish` rewrites such imports to real paths (`unstable: ["sloppy-imports"]` in `deno.json`).
 

@@ -1,3 +1,8 @@
+/**
+ * The registry of game modules: detection by file head and opening.
+ *
+ * @module
+ */
 // Реестр подключённых игр: определение игры по содержимому файла, открытие с проверкой выбранной игры.
 import { gameText, registerGameTexts, tr } from './i18n';
 import type { SaveGame } from './plugin';

@@ -1,3 +1,8 @@
+/**
+ * Binary reader / writer and byte helpers.
+ *
+ * @module
+ */
 // Последовательное чтение и запись little-endian данных, сравнение массивов, hex-дамп.
 import { decodeStr } from './text';
 

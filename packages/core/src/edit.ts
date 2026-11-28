@@ -1,3 +1,8 @@
+/**
+ * The edit model: fields with validation and file rebuild.
+ *
+ * @module
+ */
 // Общая модель правки: поля с исходными значениями, проверка по типу и границам, сборка файла модулем игры.
 import { tr, registerMessages } from './i18n';
 import type { EditAdditions, EditField, EditKind, EditMapMarkers, EditModel, EditQuests, EditPending } from './model';

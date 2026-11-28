@@ -1,3 +1,8 @@
+/**
+ * The X-Ray `.sav` container: LZO body, chunks, ALife objects, writing.
+ *
+ * @module
+ */
 // S.T.A.L.K.E.R. (X-Ray 1.x): .sav = [u32 размер распакованного][LZO1X] или [-1][версия][размер][LZO1X];
 // внутри — чанки [u32 id][u32 размер][данные]. Разобрано по реальному сейву Shadow of Chernobyl (spawn 118, script 5).
 import { lzo1x, lzo1xStore } from '@gsrjs/codecs';

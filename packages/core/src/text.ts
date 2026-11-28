@@ -1,3 +1,8 @@
+/**
+ * Text decoding with code page detection.
+ *
+ * @module
+ */
 // Кодировки строк сейвов: UTF-8 или однобайтовые Windows-кодировки (кириллица в старых сейвах — windows-1251).
 
 export type StringEncoding = 'auto' | 'utf-8' | 'windows-1251' | 'windows-1252' | 'windows-1250';

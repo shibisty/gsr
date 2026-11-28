@@ -1,3 +1,8 @@
+/**
+ * The `.ess` container: parsing, writing, LZ4 / zlib bodies.
+ *
+ * @module
+ */
 // Skyrim LE (версия 9) и SE/AE (версия 12): .ess, сигнатура TESV_SAVEGAME. Чтение, запись без потерь, правка заголовка
 // и статистики. Тело SE сжато LZ4 или zlib; неизвестные части (хвост заголовка, unused, хвост тела) сохраняются как есть.
 import { lz4Block, lz4Compress, zlibCompress, zlibDecompress } from '@gsrjs/codecs';

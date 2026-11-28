@@ -1,3 +1,8 @@
+/**
+ * Texts in Russian and English: `tr()`, message registration, game texts.
+ *
+ * @module
+ */
 // Язык текстов библиотеки: подписи сводки, статистики, диагностики, названия пресетов. Русский по умолчанию,
 // английский — из словарей модулей игр (registerMessages) и SaveGame.i18n.en.
 import type { GameTexts, SaveGame } from './plugin';

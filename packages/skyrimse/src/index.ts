@@ -1,3 +1,19 @@
+/**
+ * Skyrim Special Edition / Anniversary Edition saves (`.ess` v12, LZ4 / zlib).
+ *
+ * Part of gsr — Game Save Reader: https://github.com/shibisty/gsr
+ *
+ * ```ts
+ * import { createRegistry } from '@gsrjs/core';
+ * import { skyrimse } from '@gsrjs/skyrimse';
+ *
+ * const registry = createRegistry([skyrimse]);
+ * const doc = await registry.open({ name: 'quicksave.ess', bytes });
+ * console.log(doc.title, doc.summary);
+ * ```
+ *
+ * @module
+ */
 // @gsrjs/skyrimse — Skyrim Special Edition / Anniversary Edition (.ess v12, тело сжато LZ4 или zlib).
 // Формат общий со Skyrim LE: разбор и запись — из '@gsrjs/skyrim', здесь только описание игры.
 import type { SaveGame } from '@gsrjs/core';

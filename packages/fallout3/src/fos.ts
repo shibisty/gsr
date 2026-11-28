@@ -1,3 +1,8 @@
+/**
+ * The `.fos` container: parsing the header, globals and changeForms.
+ *
+ * @module
+ */
 // Fallout 3 / Fallout: New Vegas (.fos, сигнатура FO3SAVEGAME). Формат по fallout.wiki «FOS file format»
 // и fnv-save-explorer. Чтение «как есть»; запись пока не поддерживается.
 import { Reader, decodeStr, tr } from '@gsrjs/core';

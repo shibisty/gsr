@@ -1,3 +1,18 @@
+/**
+ * All supported games in one list: `createRegistry(allGames)`.
+ *
+ * Part of gsr — Game Save Reader: https://github.com/shibisty/gsr
+ *
+ * ```ts
+ * import { createRegistry } from '@gsrjs/core';
+ * import { allGames } from '@gsrjs/all';
+ *
+ * const doc = await createRegistry(allGames).open({ name: file.name, bytes });
+ * console.log(doc.game, doc.title);
+ * ```
+ *
+ * @module
+ */
 // @gsrjs/all — все поддерживаемые игры одним списком: createRegistry(allGames).
 import type { SaveGame } from '@gsrjs/core';
 import { fallout3 } from '@gsrjs/fallout3';

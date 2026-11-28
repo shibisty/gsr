@@ -1,3 +1,19 @@
+/**
+ * S.T.A.L.K.E.R.: Call of Pripyat saves (`.sav` / `.scop`, OpenXRay), the player from `.player.ltx`. The format code lives in `@gsrjs/stalker-soc`.
+ *
+ * Part of gsr — Game Save Reader: https://github.com/shibisty/gsr
+ *
+ * ```ts
+ * import { createRegistry } from '@gsrjs/core';
+ * import { stalkerCop } from '@gsrjs/stalker-cop';
+ *
+ * const registry = createRegistry([stalkerCop]);
+ * const doc = await registry.open({ name: 'quicksave.scop', bytes });
+ * console.log(doc.title, doc.summary);
+ * ```
+ *
+ * @module
+ */
 // @gsrjs/stalker-cop — S.T.A.L.K.E.R.: Зов Припяти. Разбор .sav / .scop и данные игры — из '@gsrjs/stalker-soc' (общий движок X-Ray).
 import type { SaveGame } from '@gsrjs/core';
 import { openSav, savSniff, STALKER_MESSAGES } from '@gsrjs/stalker-soc';
