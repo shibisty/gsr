@@ -18,8 +18,25 @@ for (const v of Object.values(pkg.exports)) {
   else entries[relative(src, join(dir, s)).slice(0, -3)] = join(dir, s);
 }
 rmSync(join(dir, 'dist'), { recursive: true, force: true });
+// Встроенные наборы данных (`new URL('../data/x.gsvpack', import.meta.url)`) должны остаться ссылкой на файл пакета:
+// в режиме библиотеки Vite встраивает любой такой ресурс в JS как base64 (наборы до 3 МБ — в каждом dist и в бандле
+// приложения). Прячем литерал от плагина ресурсов Vite и возвращаем его в готовом коде: тогда бандлер приложения сам
+// скопирует файл из data/ (dist/x.js → ../data/x.gsvpack — та же папка, что и для src/x.ts).
+const keepDataUrls = {
+  name: 'gsr-keep-data-urls',
+  enforce: 'pre',
+  transform(code) {
+    if (!code.includes('../data/')) return null;
+    return code.replace(/new URL\((['"])(\.\.\/data\/[^'"]+)\1,\s*import\.meta\.url\)/g, (_, q, path) => `new URL(__gsrDataUrl(${q}${path}${q}), import.meta.url)`);
+  },
+  renderChunk(code) {
+    if (!code.includes('__gsrDataUrl(')) return null;
+    return { code: code.replace(/__gsrDataUrl\((['"][^'"]+['"])\)/g, '$1'), map: null };
+  },
+};
 await build({
   configFile: false,
+  plugins: [keepDataUrls],
   logLevel: 'warn',
   build: {
     outDir: join(dir, 'dist'),

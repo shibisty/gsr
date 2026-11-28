@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/test-utils",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "gsr: synthetic saves for tests",
@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@gsrjs/codecs": "^0.1.1",
-    "@gsrjs/core": "^0.1.1"
+    "@gsrjs/codecs": "^0.1.2",
+    "@gsrjs/core": "^0.1.2"
   }
 }

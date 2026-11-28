@@ -51,7 +51,7 @@ const bytes = await doc.edit?.build();
 | `@gsrjs/stalker-cop` | S.T.A.L.K.E.R.: Call of Pripyat | `.sav` / `.scop` + `.player.ltx` |
 | `@gsrjs/vtmb` | Vampire: The Masquerade – Bloodlines (built-in data and level maps) | `.sav` (original, Unofficial Patch) |
 
-Built-in game data (names, maps, catalogs) ships in each game package as `data/*.gsvpack` and is loaded lazily with `fetch(new URL('../data/…', import.meta.url))`; it is built from the game files by the scripts in `tools/`.
+Built-in game data (names, maps, catalogs) ships in each game package as `data/*.gsvpack` and is loaded lazily with `fetch(new URL('../data/…', import.meta.url))`; it is built from the game files by the scripts in `tools/`. The build keeps that expression as is (Vite library mode would inline the file as base64), so an application bundler (Vite, webpack 5, esbuild with a file loader) copies the data file into the app as an asset; without a bundler the URL points into the installed package.
 
 ## Repository layout
 

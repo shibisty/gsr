@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/stalker-cs",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "gsr: S.T.A.L.K.E.R.: Clear Sky saves (.sav, original and OpenXRay)",
   "license": "MIT",
   "exports": {

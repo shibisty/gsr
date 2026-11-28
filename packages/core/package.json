@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "gsr: the core: game module API, universal save document model, registry, binary reader/writer, edit model, i18n",
   "keywords": [
     "gsr",
@@ -46,7 +46,7 @@
     "build": "node ../../scripts/build-package.mjs"
   },
   "devDependencies": {
-    "@gsrjs/test-utils": "^0.1.1"
+    "@gsrjs/test-utils": "^0.1.2"
   },
   "publishConfig": {
     "access": "public"

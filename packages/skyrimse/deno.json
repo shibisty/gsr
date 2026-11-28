@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/skyrimse",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "gsr: Skyrim Special Edition / Anniversary Edition saves (.ess v12, LZ4/zlib)",
   "license": "MIT",
   "exports": {
