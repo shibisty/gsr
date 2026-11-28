@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "gsr: the core: game module API, universal save document model, registry, binary reader/writer, edit model, i18n",
   "license": "MIT",
   "exports": {

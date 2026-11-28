@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/stalker-cop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "gsr: S.T.A.L.K.E.R.: Call of Pripyat saves (.sav/.scop, OpenXRay), player from .player.ltx",
   "keywords": [
     "gsr",
@@ -41,11 +41,11 @@
     "build": "node ../../scripts/build-package.mjs"
   },
   "dependencies": {
-    "@gsrjs/core": "^0.1.0",
-    "@gsrjs/stalker-soc": "^0.1.0"
+    "@gsrjs/core": "^0.1.1",
+    "@gsrjs/stalker-soc": "^0.1.1"
   },
   "devDependencies": {
-    "@gsrjs/test-utils": "^0.1.0"
+    "@gsrjs/test-utils": "^0.1.1"
   },
   "publishConfig": {
     "access": "public"

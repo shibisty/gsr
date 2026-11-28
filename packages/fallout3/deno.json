@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/fallout3",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "gsr: Fallout 3 saves (.fos): reading, editing, quest stage simulation",
   "license": "MIT",
   "exports": {

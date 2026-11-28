@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/falloutnv",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "gsr: Fallout: New Vegas saves (.fos) with built-in game data: world map, location plans, catalog, quest flow",
   "license": "MIT",
   "exports": {

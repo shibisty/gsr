@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/codecs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "gsr: decompressors and compressors: LZ4 (block, frame), deflate/zlib, LZO1X, data pack format",
   "keywords": [
     "gsr",
@@ -41,7 +41,7 @@
     "build": "node ../../scripts/build-package.mjs"
   },
   "devDependencies": {
-    "@gsrjs/test-utils": "^0.1.0"
+    "@gsrjs/test-utils": "^0.1.1"
   },
   "publishConfig": {
     "access": "public"
