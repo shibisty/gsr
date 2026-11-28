@@ -1,0 +1,48 @@
+// Тексты модулей RTCW и RealRTCW.
+import type { Messages } from '@gsrjs/core';
+
+export const MESSAGES: Messages = {
+  'rt.map': { ru: 'Карта', en: 'Map' },
+  'rt.episode': { ru: 'Эпизод', en: 'Episode' },
+  'rt.skill': { ru: 'Сложность', en: 'Skill' },
+  'rt.skill.0': { ru: 'Can I Play, Daddy?', en: 'Can I Play, Daddy?' },
+  'rt.skill.1': { ru: "Don't Hurt Me", en: "Don't Hurt Me" },
+  'rt.skill.2': { ru: "Bring 'em On", en: "Bring 'em On" },
+  'rt.skill.3': { ru: 'Death Incarnate', en: 'Death Incarnate' },
+  'rt.skill.4': { ru: 'Real', en: 'Real' },
+  'rt.playtime': { ru: 'Время игры', en: 'Play time' },
+  'rt.leveltime': { ru: 'Время на карте', en: 'Level time' },
+  'rt.saved': { ru: 'Сохранено', en: 'Saved' },
+  'rt.music': { ru: 'Музыка', en: 'Music' },
+  'rt.info': { ru: 'Строка меню загрузки', en: 'Load menu text' },
+  'rt.health': { ru: 'Здоровье', en: 'Health' },
+  'rt.maxhealth': { ru: 'Максимум здоровья', en: 'Maximum health' },
+  'rt.armor': { ru: 'Броня', en: 'Armor' },
+  'rt.weapon': { ru: 'Оружие в руках', en: 'Current weapon' },
+  'rt.position': { ru: 'Позиция', en: 'Position' },
+  'rt.values': { ru: 'Показатели', en: 'Values' },
+  'rt.weapons': { ru: 'Оружие ({n})', en: 'Weapons ({n})' },
+  'rt.col.weapon': { ru: 'Оружие', en: 'Weapon' },
+  'rt.col.ammo': { ru: 'Запас', en: 'Ammo' },
+  'rt.col.clip': { ru: 'В магазине', en: 'In clip' },
+  'rt.col.held': { ru: 'Есть', en: 'Held' },
+  'rt.ents': { ru: 'Объекты карты ({n})', en: 'Map entities ({n})' },
+  'rt.ents.col.class': { ru: 'Класс', en: 'Class' },
+  'rt.ents.col.name': { ru: 'Имя', en: 'Name' },
+  'rt.ents.col.ai': { ru: 'ИИ', en: 'AI' },
+  'rt.ents.col.health': { ru: 'Здоровье', en: 'Health' },
+  'rt.ents.col.pos': { ru: 'Позиция', en: 'Position' },
+  'rt.ents.col.script': { ru: 'Скрипт', en: 'Script' },
+  'rt.edit.player': { ru: 'Игрок', en: 'Player' },
+  'rt.edit.ammo': { ru: 'Боеприпасы', en: 'Ammo' },
+  'rt.edit.clip': { ru: 'Магазины', en: 'Clips' },
+  'rt.diag.layout': { ru: 'Структуры', en: 'Structures' },
+  'rt.diag.layout.v': { ru: 'версия {v}, gentity_t {e}, gclient_t {c}', en: 'version {v}, gentity_t {e}, gclient_t {c}' },
+  'rt.unknownLayout': { ru: 'Сборка игры с другими структурами (gentity_t {e} байт): объекты карты не разобраны, данные игрока прочитаны из playerState_t.', en: 'A game build with other structures (gentity_t {e} bytes): map entities are not parsed, player data is read from playerState_t.' },
+  'rt.realrtcw': { ru: 'Похоже на сейв RealRTCW (64-битная сборка)', en: 'Looks like a RealRTCW save (64-bit build)' },
+  'rt.original': { ru: 'Похоже на сейв оригинальной RTCW', en: 'Looks like an original RTCW save' },
+  'rt.yes': { ru: 'да', en: 'yes' },
+};
+
+/** weapon_t RTCW SP (bg_public.h, без закомментированных). */
+export const RTCW_WEAPONS = ['', 'Knife', 'Luger', 'MP40', 'Mauser', 'FG42', 'Grenade', 'Panzerfaust', 'Venom', 'Flamethrower', 'Tesla', 'Colt', 'Thompson', 'Garand', 'Pineapple grenade', 'Sniper rifle', 'Snooper rifle', 'FG42 scope', 'Sten', 'Silenced Luger', 'Akimbo Colts', 'Class special', 'Dynamite', 'Monster attack 1', 'Monster attack 2', 'Monster attack 3', 'Gauntlet', 'Sniper', 'Smoke grenade', 'Medic heal', 'Mortar'];

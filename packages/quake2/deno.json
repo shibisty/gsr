@@ -1,0 +1,16 @@
+{
+  "name": "@gsrjs/quake2",
+  "version": "0.1.3",
+  "description": "gsr: Quake II saves (3.20 save slot: game.ssv, server.ssv, <map>.sav): player, inventory, help computer, skill, map counters, entities, editing",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publish": {
+    "include": [
+      "src",
+      "README.md",
+      "LICENSE"
+    ]
+  }
+}

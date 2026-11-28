@@ -17,6 +17,10 @@
     "./packages/amnesia-tdd",
     "./packages/codecs",
     "./packages/core",
+    "./packages/doom",
+    "./packages/doom2",
+    "./packages/doom3",
+    "./packages/doom3-bfg",
     "./packages/esp",
     "./packages/fallout3",
     "./packages/falloutnv",
@@ -24,11 +28,17 @@
     "./packages/penumbra-black-plague",
     "./packages/penumbra-overture",
     "./packages/penumbra-requiem",
+    "./packages/quake",
+    "./packages/quake2",
+    "./packages/quake4",
+    "./packages/realrtcw",
+    "./packages/rtcw",
     "./packages/skyrim",
     "./packages/skyrimse",
     "./packages/stalker-cop",
     "./packages/stalker-cs",
     "./packages/stalker-soc",
-    "./packages/vtmb"
+    "./packages/vtmb",
+    "./packages/wolf3d"
   ]
 }

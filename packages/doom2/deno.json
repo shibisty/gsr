@@ -1,0 +1,16 @@
+{
+  "name": "@gsrjs/doom2",
+  "version": "0.1.3",
+  "description": "gsr: Doom II and Final Doom saves (.dsg, DOS v1.9), on the The Ultimate Doom code",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publish": {
+    "include": [
+      "src",
+      "README.md",
+      "LICENSE"
+    ]
+  }
+}

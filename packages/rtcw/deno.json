@@ -1,0 +1,16 @@
+{
+  "name": "@gsrjs/rtcw",
+  "version": "0.1.3",
+  "description": "gsr: Return to Castle Wolfenstein saves (.svg, single player): map, skill, play time, player, weapons, ammo, map entities, editing",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publish": {
+    "include": [
+      "src",
+      "README.md",
+      "LICENSE"
+    ]
+  }
+}

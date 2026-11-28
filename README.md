@@ -6,7 +6,7 @@ A TypeScript library for reading, editing and writing game save files: a small c
 
 Packages are published under the `@gsrjs` scope on [npm](https://www.npmjs.com/org/gsrjs) and on [JSR](https://jsr.io/@gsrjs) (Deno, Bun, Node).
 
-A save is unique to a game, so the package unit is the game, not the engine: one package = one `SaveGame`, and the game `id` equals the package name (`@gsrjs/vtmb` → `vtmb`). When several games share a format, the parsing code lives in the package of the first game of that format and the others take it from there (`@gsrjs/skyrimse` → `@gsrjs/skyrim`, `@gsrjs/falloutnv` → `@gsrjs/fallout3`, `@gsrjs/stalker-cs` / `-cop` → `@gsrjs/stalker-soc`, `@gsrjs/penumbra-black-plague` / `-requiem` → `@gsrjs/penumbra-overture`, `@gsrjs/amnesia-amfp` → `@gsrjs/amnesia-tdd`); code shared by a whole engine has its own package (`@gsrjs/esp` for Bethesda, `@gsrjs/hpl` for Frictional Games).
+A save is unique to a game, so the package unit is the game, not the engine: one package = one `SaveGame`, and the game `id` equals the package name (`@gsrjs/vtmb` → `vtmb`). When several games share a format, the parsing code lives in the package of the first game of that format and the others take it from there (`@gsrjs/skyrimse` → `@gsrjs/skyrim`, `@gsrjs/falloutnv` → `@gsrjs/fallout3`, `@gsrjs/stalker-cs` / `-cop` → `@gsrjs/stalker-soc`, `@gsrjs/penumbra-black-plague` / `-requiem` → `@gsrjs/penumbra-overture`, `@gsrjs/amnesia-amfp` → `@gsrjs/amnesia-tdd`, `@gsrjs/doom2` → `@gsrjs/doom`, `@gsrjs/realrtcw` → `@gsrjs/rtcw`, `@gsrjs/doom3-bfg` / `@gsrjs/quake4` → `@gsrjs/doom3`); code shared by a whole engine has its own package (`@gsrjs/esp` for Bethesda, `@gsrjs/hpl` for Frictional Games).
 
 ```sh
 npm i @gsrjs/core @gsrjs/vtmb             # npm
@@ -56,6 +56,16 @@ const bytes = await doc.edit?.build();
 | `@gsrjs/penumbra-requiem` | Penumbra: Requiem | `.sav` (HPL1 XML) |
 | `@gsrjs/amnesia-tdd` | Amnesia: The Dark Descent (built-in texts, en/ru) | `.sav` (HPL2 XML, also CRC + zlib) |
 | `@gsrjs/amnesia-amfp` | Amnesia: A Machine for Pigs | `.sav` (HPL2 XML) |
+| `@gsrjs/wolf3d` | Wolfenstein 3D | `SAVEGAM?.WL6` (DOS) |
+| `@gsrjs/doom` | The Ultimate Doom | `.dsg` (DOS v1.9) |
+| `@gsrjs/doom2` | Doom II, Final Doom | `.dsg` (DOS v1.9) |
+| `@gsrjs/quake` | Quake | `.sav` (text v5) |
+| `@gsrjs/quake2` | Quake II | `game.ssv`, `server.ssv`, `<map>.sav` (3.20) |
+| `@gsrjs/rtcw` | Return to Castle Wolfenstein | `.svg` (single player, v13–18) |
+| `@gsrjs/realrtcw` | RealRTCW | `.svg` (header and player) |
+| `@gsrjs/doom3` | Doom 3, Resurrection of Evil | `.save` (header, read-only) |
+| `@gsrjs/doom3-bfg` | DOOM 3: BFG Edition | `gamedata.save`, `game.details` (read-only) |
+| `@gsrjs/quake4` | Quake 4 | `.save` (header, read-only) |
 
 Built-in game data (names, maps, catalogs) ships in each game package as `data/*.gsvpack` and is loaded lazily with `fetch(new URL('../data/…', import.meta.url))`; it is built from the game files by the scripts in `tools/`. The build keeps that expression as is (Vite library mode would inline the file as base64), so an application bundler (Vite, webpack 5, esbuild with a file loader) copies the data file into the app as an asset; without a bundler the URL points into the installed package.
 
@@ -67,6 +77,7 @@ gsr/
     core/  codecs/  esp/  hpl/  all/  test-utils/
     skyrim/  skyrimse/  fallout3/  falloutnv/  stalker-soc/  stalker-cs/  stalker-cop/  vtmb/
     penumbra-overture/  penumbra-black-plague/  penumbra-requiem/  amnesia-tdd/  amnesia-amfp/
+    wolf3d/  doom/  doom2/  quake/  quake2/  rtcw/  realrtcw/  doom3/  doom3-bfg/  quake4/
   scripts/             build-package.mjs (one package), build-packages.mjs (all, by dependency),
                        publish-packages.mjs (npm), jsr-config.mjs (deno.json for JSR), jsr-publish.mjs (JSR in batches)
   deno.json            Deno workspace for JSR (generated, like packages/*/deno.json)
@@ -127,7 +138,7 @@ npm run jsr:meta      # package settings on jsr.io: description, readme source, 
 
 `deno publish` does not take the package description from `deno.json`: on JSR it is a package setting. `scripts/jsr-meta.mjs` sets it from `package.json` (without the `gsr:` prefix, ≤ 250 characters) through the management API, together with `readmeSource: readme` (the package page shows `README.md`), runtime compatibility (browser, Deno, Node, Bun) and, with `--github`, the linked `shibisty/gsr` repository. It needs a personal access token of a scope member (jsr.io → account → Tokens): `JSR_TOKEN=… npm run jsr:meta`; `-- --dry-run` prints the requests, `-- --only core,vtmb` limits the packages. Every package entry point also has a module doc (`@module` JSDoc) with an example, which JSR shows on the docs page.
 
-`deno` comes as a devDependency (`npx deno …`). `scripts/jsr-publish.mjs` asks jsr.io what is already there, takes the unpublished packages in dependency order (JSR lets a scope create at most 20 new packages a week, `--max N`; gsr has 18), narrows the workspace to them for the run (already published packages come from JSR) and prints what is left. Arguments after `--` go to `deno publish`: `node scripts/jsr-publish.mjs -- --dry-run`. The public API must not use "slow types": exported functions need a return type, exported constants and class fields a type. Sources import without extensions; `deno publish` rewrites such imports to real paths (`unstable: ["sloppy-imports"]` in `deno.json`).
+`deno` comes as a devDependency (`npx deno …`). `scripts/jsr-publish.mjs` asks jsr.io what is already there, takes the unpublished packages in dependency order (JSR lets a scope create at most 20 new packages a week, `--max N`; gsr has 28), narrows the workspace to them for the run (already published packages come from JSR) and prints what is left. Arguments after `--` go to `deno publish`: `node scripts/jsr-publish.mjs -- --dry-run`. The public API must not use "slow types": exported functions need a return type, exported constants and class fields a type. Sources import without extensions; `deno publish` rewrites such imports to real paths (`unstable: ["sloppy-imports"]` in `deno.json`).
 
 Before the first publication the scope must exist on jsr.io: create `@gsrjs` at [jsr.io/new](https://jsr.io/new); for every package that does not exist yet `deno publish` prints a link to create it and waits. Publishing from GitHub Actions without a token: link each package to the `shibisty/gsr` repository in its settings on jsr.io, then the `JSR` workflow (`.github/workflows/jsr.yml`, run manually or on a `v*` tag) publishes with provenance.
 
