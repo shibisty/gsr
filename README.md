@@ -67,6 +67,38 @@ const bytes = await doc.edit?.build();
 | `@gsrjs/doom3-bfg` | DOOM 3: BFG Edition | `gamedata.save`, `game.details` (read-only) |
 | `@gsrjs/quake4` | Quake 4 | `.save` (header, read-only) |
 
+### What each game shows
+
+What a save document holds for every game (`SaveDocument`: summary, stats, lists, tables, character, map data in `extra`) and what can be edited. ✅ — yes, ◐ — partly (see the note), — — no.
+
+| Game | Save files | Player | Inventory | Quests, journal | World, map | Screenshot | Built-in data | Editing |
+|---|---|---|---|---|---|---|---|---|
+| Skyrim (LE) | `.ess` | ◐ name, race, sex, level and experience, location, game date, position, Misc Stats | — | — | ◐ plugins, global data | ✅ | — | ◐ header (name, level, race, sex, location, experience), Misc Stats |
+| Skyrim SE / AE | `.ess` (LZ4 / zlib) | ◐ as Skyrim LE | — | — | ◐ plugins (with light plugins), global data | ✅ | — | ◐ header, Misc Stats |
+| Fallout 3 | `.fos` | ✅ S.P.E.C.I.A.L., skills, limbs, karma, Misc Stats | ✅ | ✅ quest stages and objectives | ◐ changeForms, plugins | ✅ | — (names from the user's `Data` folder) | — |
+| Fallout: New Vegas | `.fos` | ✅ as Fallout 3 + reputations, challenges | ✅ player and companions | ✅ stages, objectives, quest tree, playing quests through by stages | ✅ Mojave map with relief, 460 location plans, markers | ✅ | ✅ items, perks, quests, scripts, maps | ✅ stats, items (add), map markers, name, sex, quests by stages |
+| S.T.A.L.K.E.R.: Shadow of Chernobyl | `.sav` (original, OpenXRay) | ✅ money, rank, reputation, health, faction, PDA stats | ✅ with condition and ammo | ✅ tasks, info portions, encyclopedia, task tree | ✅ level maps from the AI grid, floors, NPCs, stashes, NPC logic | ✅ | ✅ strings, items, profiles, tasks, stashes, relief | ✅ stats, items (add), tasks, info portions, stashes, script variables |
+| S.T.A.L.K.E.R.: Clear Sky | `.sav` | ✅ as Shadow of Chernobyl | ✅ | ✅ tasks by info portions | ✅ level maps, stashes (view) | ✅ | ✅ | ✅ stats, items, task conditions, script variables |
+| S.T.A.L.K.E.R.: Call of Pripyat | `.sav` / `.scop` + `.player.ltx` | ✅ as Shadow of Chernobyl | ✅ | ✅ tasks, giving tasks | ✅ level maps, stashes | ✅ | ✅ | ✅ stats, items, tasks, stashes, `.player.ltx` |
+| Vampire: The Masquerade – Bloodlines | `.sav` (original, Unofficial Patch) | ✅ clan, background, attributes, abilities, disciplines, blood, humanity, experience, feats | ✅ with descriptions | ✅ quests with stage and journal entry, read e-mail | ✅ level maps with floors, entities of every visited map | — | ✅ texts, clans, items, 108 level maps | ✅ attributes, abilities, disciplines, experience, blood, items, story variables |
+| Penumbra: Overture | `.sav` (HPL1 XML) | ✅ health, flashlight power, light, position | ✅ with descriptions, quick slots | ✅ notes with texts, to do list | ◐ visited maps and their objects (table) | — | ✅ English texts | ✅ health, power, difficulty, time, item counts, script variables |
+| Penumbra: Black Plague | `.sav` (HPL1 XML) | ✅ as Overture | ✅ | ✅ | ◐ as Overture | — | ✅ English texts | ✅ as Overture |
+| Penumbra: Requiem | `.sav` (HPL1 XML) | ✅ as Overture | ✅ | ✅ | ◐ as Overture | — | ✅ English texts | ✅ as Overture |
+| Amnesia: The Dark Descent | `.sav` (HPL2 XML, also CRC + zlib) | ✅ health, sanity, lamp oil, tinderboxes, position, hard mode | ✅ | ✅ notes, diaries, quests | ◐ visited maps with completion, objects (table) | — (the `.jpg` next to the save is not read) | ✅ English and Russian texts | ✅ player values, hard mode, items, script variables |
+| Amnesia: A Machine for Pigs | `.sav` (HPL2 XML) | ✅ health, infection, position | ✅ | ✅ notes, diaries, quests | ◐ as The Dark Descent | — | ✅ English and Russian texts | ✅ as The Dark Descent |
+| Wolfenstein 3D | `SAVEGAM?.WL6` (DOS) | ✅ floor, score, lives, health, ammo, keys, weapons, kill / secret / treasure counts | ◐ weapons, keys | ◐ finished floor ratios | ◐ actors, items left, doors (tables) | — | — | ✅ with the checksum recomputed |
+| The Ultimate Doom | `.dsg` (DOS v1.9) | ✅ health, armor, kills, items, secrets, position | ✅ weapons, ammo and limits, keys, power-ups | — | ◐ monsters alive and dead, all things, sector specials (tables) | — | ✅ map names | ✅ player, weapons, ammo, keys, cheats, skill |
+| Doom II, Final Doom | `.dsg` (DOS v1.9) | ✅ as Doom | ✅ | — | ◐ as Doom | — | ✅ map names (Doom II, TNT, Plutonia) | ✅ as Doom |
+| Quake | `.sav` (text v5) | ✅ health, armor, weapon, kills, secrets, runes, position | ✅ weapons, ammo, keys, power-ups | — | ◐ every edict with its fields, QuakeC globals | — | — | ✅ player, items, skill, runes |
+| Quake II | `game.ssv`, `server.ssv`, `<map>.sav` | ✅ health, weapon, name | ✅ all items, ammo limits | ◐ help computer messages | ◐ kills, secrets, goals, map entities (table) | — | — | ✅ inventory, health, skill (each in its own file) |
+| Return to Castle Wolfenstein | `.svg` (v13–18) | ✅ health, armor, weapon, position, play time | ✅ weapons with ammo and clips | — | ◐ map entities with AI and script names (table) | — | — | ✅ health, armor, ammo, clips |
+| RealRTCW | `.svg` | ◐ health, armor, weapon, position | ✅ weapons with ammo and clips | — | — | — | — | — |
+| Doom 3, Resurrection of Evil | `.save` + `.txt` | ◐ armor, data carried between maps | ✅ weapons, ammo, items, PDAs, videos, e-mails | — | ◐ object list by class | — | — | — |
+| DOOM 3: BFG Edition | `gamedata.save`, `gamedata.strings`, `game.details` | ◐ episode, difficulty, play time | — | — | ◐ map and location, object list by class | — | — | — |
+| Quake 4 | `.save` | ◐ armor, data carried between maps | ✅ weapons, ammo | — | ◐ object list by class | — | — | — |
+
+Every game also has a snapshot (`doc.snapshot()`) for comparing two saves with `diffSnapshots`. Quake II and DOOM 3: BFG Edition keep one save in several files: open any of them and pass the others as `companions`.
+
 Built-in game data (names, maps, catalogs) ships in each game package as `data/*.gsvpack` and is loaded lazily with `fetch(new URL('../data/…', import.meta.url))`; it is built from the game files by the scripts in `tools/`. The build keeps that expression as is (Vite library mode would inline the file as base64), so an application bundler (Vite, webpack 5, esbuild with a file loader) copies the data file into the app as an asset; without a bundler the URL points into the installed package.
 
 ## Repository layout
