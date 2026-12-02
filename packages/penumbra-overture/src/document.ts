@@ -6,7 +6,8 @@
 // Black Plague и Requiem — тот же код движка и те же классы (видно по строкам их exe); различаются карты.
 import { registerMessages, tr, type InfoRow, type ListBlock, type SaveDocument, type SaveInput, type Scalar, type StatGroup } from '@gsrjs/core';
 import { simpleTable } from '@gsrjs/core';
-import { hplClasses, hplFieldTable, HplEdits, hplSnapshotEntities, hplText, parseHplSave, type HplData, type HplNode } from '@gsrjs/hpl';
+import { hplClasses, hplFieldTable, HplEdits, hplMapKey, hplSnapshotEntities, hplText, parseHplSave, type HplData, type HplMapExtra, type HplMaps, type HplMapObject, type HplNode } from '@gsrjs/hpl';
+import { pnAddItem, pnObjects } from './world';
 import { getLocale } from '@gsrjs/core';
 import { ITEM_TYPES_OVERTURE, MESSAGES } from './messages';
 
@@ -47,7 +48,7 @@ const yesNo = (b: boolean) => tr(b ? 'pn.yes' : 'pn.no');
 /** Перенос матрицы cMatrixf (по строкам): m[0][3], m[1][3], m[2][3]. */
 const mtxPos = (m: number[]) => (m.length === 16 ? [m[3]!, m[7]!, m[11]!] : []);
 
-export async function openPenumbra(input: SaveInput, episode: PenumbraEpisode, data: HplData | null): Promise<SaveDocument> {
+export async function openPenumbra(input: SaveInput, episode: PenumbraEpisode, data: HplData | null, plans: () => Promise<HplMaps | null> = async () => null): Promise<SaveDocument> {
   const save = parseHplSave(input.bytes);
   const top = save.top;
   if (top.type !== 'cSavedGame') throw new Error(tr('pn.notPenumbra', { top: top.type }));
@@ -64,7 +65,10 @@ export async function openPenumbra(input: SaveInput, episode: PenumbraEpisode, d
   };
 
   const cur = mh?.str('msCurrentMap') ?? '';
-  const time = mh?.num('mfGameTime') ?? 0;
+  // mfGameTime в сейвах часто мусор (поле не обнуляется движком: 5e16, −0.000003) — показываем только правдоподобное
+  const rawTime = mh?.num('mfGameTime') ?? 0;
+  const timeOk = Number.isFinite(rawTime) && rawTime >= 1 && rawTime < 1e6;
+  const time = timeOk ? rawTime : 0;
   const diff = top.int('mDifficulty', -1);
   const health = player?.num('mfHealth') ?? 0, power = player?.num('mfPower') ?? 0;
   const pos = player?.vec('mvPosition') ?? [];
@@ -107,7 +111,7 @@ export async function openPenumbra(input: SaveInput, episode: PenumbraEpisode, d
       columns: [tr('pn.maps.col.name'), tr('pn.maps.col.file'), tr('pn.maps.col.time'), tr('pn.maps.col.vars'), tr('pn.maps.col.ents')],
       rows: (worlds.length ? worlds.map((w) => w.str('msName')) : loaded.map((m) => m.str('msName'))).map((f) => {
         const w = worldOf(f), l = loaded.find((m) => base(m.str('msName')) === base(f));
-        return [mapName(f), f, l ? fmtTime(l.num('mfTime')) : '', w?.items('mlstVars').length ?? '', w?.items('mlstEntities').length ?? ''];
+        return [mapName(f), f, l && l.num('mfTime') >= 0 && l.num('mfTime') < 1e6 ? fmtTime(l.num('mfTime')) : '', w?.items('mlstVars').length ?? '', w?.items('mlstEntities').length ?? ''];
       }),
     },
   ];
@@ -160,8 +164,19 @@ export async function openPenumbra(input: SaveInput, episode: PenumbraEpisode, d
     ed.add(player.child('mfPower'), tr('pn.edit.player'), tr('pn.power'), { min: 0, max: 100, slider: true });
   }
   ed.add(top.child('mDifficulty'), tr('pn.edit.game'), tr('pn.difficulty'), { options: [0, 1, 2].map((v) => ({ value: v, label: tr(`pn.diff.${v}`) })) });
-  ed.add(mh?.child('mfGameTime'), tr('pn.edit.game'), tr('pn.time'), { min: 0, hint: 'sec' });
+  if (timeOk) ed.add(mh?.child('mfGameTime'), tr('pn.edit.game'), tr('pn.time'), { min: 0, hint: 'sec' });
   for (const it of items) if (it.bool('mbHasCount')) ed.add(it.child('mlCount'), tr('pn.edit.items'), itemName(it), { min: 0 });
+  const catalog = data?.items ?? [];
+  // объекты: текущая карта (с игроком и правкой) и остальные посещённые
+  const curWorld = worldOf(cur);
+  const objects: Record<string, HplMapObject[]> = {};
+  for (const w of worlds) objects[hplMapKey(w.str('msName'))] = pnObjects(top, w, w === curWorld, { items: catalog }, w === curWorld ? ed : undefined);
+  if (!curWorld && cur) objects[hplMapKey(cur)] = pnObjects(top, undefined, true, { items: catalog });
+  if (catalog.length && inv?.child('mlstItems')) {
+    ed.additions([{ key: 'player', label: tr('pn.add.inventory') }], () => true, (e, list) => {
+      for (const a of list) { const d = catalog[a.id]; if (d) pnAddItem(top, e, d, d.names[0] ?? d.sub, a.count); }
+    });
+  }
   for (const v of gvars) ed.add(v.child('mlVal'), tr('pn.edit.gvars'), v.str('msName'));
   for (const w of worlds) for (const v of w.items('mlstVars')) ed.add(v.child('mlVal'), tr('pn.edit.mvars'), `${mapName(w.str('msName'))}: ${v.str('msName')}`);
 
@@ -171,7 +186,7 @@ export async function openPenumbra(input: SaveInput, episode: PenumbraEpisode, d
   }];
   const summary: InfoRow[] = [
     { key: 'map', label: tr('pn.map'), value: cur ? `${mapName(cur)} (${base(cur)})` : '—' },
-    { key: 'time', label: tr('pn.time'), value: fmtTime(time) },
+    ...(timeOk ? [{ key: 'time', label: tr('pn.time'), value: fmtTime(time) }] : []),
     ...(diff >= 0 ? [{ key: 'difficulty', label: tr('pn.difficulty'), value: tr(`pn.diff.${diff}`) }] : []),
     ...(player ? [
       { key: 'health', label: tr('pn.health'), value: String(r2(health)) },
@@ -190,7 +205,7 @@ export async function openPenumbra(input: SaveInput, episode: PenumbraEpisode, d
     format: save.compressed ? 'HPL XML (CRC + zlib)' : 'HPL XML',
     fileName: input.name,
     fileSize: input.bytes.length,
-    title: [cur ? mapName(cur) : '', fmtTime(time), diff >= 0 ? tr(`pn.diff.${diff}`) : ''].filter(Boolean).join(' · '),
+    title: [cur ? mapName(cur) : '', timeOk ? fmtTime(time) : '', diff >= 0 ? tr(`pn.diff.${diff}`) : ''].filter(Boolean).join(' · '),
     summary,
     screenshot: null,
     notes: notesDoc,
@@ -218,7 +233,14 @@ export async function openPenumbra(input: SaveInput, episode: PenumbraEpisode, d
       { label: tr('pn.diag.episode'), value: tr(`pn.ep.${found ? EP_KEY[found] : 'unknown'}`), ok: found ? true : null },
     ],
     edit: ed.model(input.name, input.bytes),
-    extra: { penumbra: { episode, map: base(cur), maps: worlds.map((w) => base(w.str('msName'))) } },
+    extra: {
+      penumbra: { episode, map: base(cur), maps: worlds.map((w) => base(w.str('msName'))) },
+      hplMap: {
+        game: episode, map: hplMapKey(cur), plans, objects: objects[hplMapKey(cur)] ?? [], others: objects,
+        visited: Object.fromEntries((worlds.length ? worlds.map((w) => w.str('msName')) : [cur]).filter(Boolean).map((f) => [hplMapKey(f), mapName(f)])),
+      } satisfies HplMapExtra,
+      addable: catalog.map((d, id) => ({ id, name: d.title ?? d.sub, kind: typeName(d.type), section: d.names[0] ?? d.sub })),
+    },
     async snapshot() {
       const entities = hplSnapshotEntities(top);
       entities.unshift({ id: 'header', type: 'header', props: { map: cur, time: r2(time), difficulty: diff } as Record<string, Scalar> });

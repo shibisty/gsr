@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/penumbra-overture",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "gsr: Penumbra: Overture saves (.sav): player, inventory, notebook, script variables, visited maps and their objects, editing",
   "license": "MIT",
   "exports": {

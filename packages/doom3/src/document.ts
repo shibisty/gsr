@@ -112,7 +112,7 @@ export function openDoom3Bfg(input: SaveInput, game = 'doom3-bfg'): SaveDocument
     ...(skill >= 0 ? [{ key: 'skill', label: tr('d3.skill'), value: tr(`d3.skill.${skill}`) }] : []),
     ...(d.playTime ? [{ key: 'playtime', label: tr('d3.playtime'), value: fmtSec(Number(d.playTime) / 1000) }] : []),
     ...(d.saveVersion ? [{ key: 'version', label: tr('d3.version'), value: d.saveVersion }] : []),
-    ...(s ? [{ key: 'build', label: tr('d3.build'), value: String(s.build) }] : []),
+    ...(s?.build ? [{ key: 'build', label: tr('d3.build'), value: String(s.build) }] : []),
   ];
   const tables: EntityTable[] = [];
   if (s) {

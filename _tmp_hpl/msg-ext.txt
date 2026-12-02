@@ -1,0 +1,11 @@
+0.33.0: карта уровня и правка объектов Penumbra / Amnesia
+
+Вкладка «Карта» (tabs/hplmap.ts): посещённые и все карты игры, этажи,
+стены, игрок со взглядом, враги, предметы, припасы, ключи, записки,
+двери (запертые — красным), переходы; по щелчку — подробности и флажки
+правки (отпереть, выключить врага, подобрать). Добавление предметов из
+каталога через doc.extra.addable. Нужны @gsrjs/all и doom3 0.1.5,
+hpl 0.1.4 из npm.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013ErSvywkt4m7Hv6LVz23Ld

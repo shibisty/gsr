@@ -16,12 +16,14 @@
  */
 // @gsrjs/amnesia-tdd — Amnesia: The Dark Descent. Разбор сейва — здесь же; A Machine for Pigs берёт его отсюда.
 import type { SaveGame } from '@gsrjs/core';
-import { hplDataSource, type HplDataSource } from '@gsrjs/hpl';
+import { hplDataSource, hplMapsSource, type HplDataSource, type HplMapsSource } from '@gsrjs/hpl';
 import { amnesiaSniff, openAmnesia } from './document';
 import { MESSAGES } from './messages';
 
 /** Встроенный набор данных The Dark Descent (предметы, дневник, карты из english.lang и russian.lang). */
 export const amnesiaTddData: HplDataSource = hplDataSource(() => new URL('../data/amnesia-tdd.gsvpack', import.meta.url));
+/** Встроенные планы уровней (tools/hpl-pack/maps.py). */
+export const amnesiaTddMaps: HplMapsSource = hplMapsSource(new URL('../data/amnesia-tdd-maps.gsvpack', import.meta.url));
 
 export const amnesiaTdd: SaveGame = {
   id: 'amnesia-tdd',
@@ -33,7 +35,7 @@ export const amnesiaTdd: SaveGame = {
   extensions: ['sav'],
   savesPath: 'Документы\\Amnesia\\Main\\<профиль>\\save\\ (рядом с .sav лежит .jpg-снимок)',
   sniff: (head) => amnesiaSniff(head, 'amnesia-tdd'),
-  open: async (input) => openAmnesia(input, 'amnesia-tdd', await amnesiaTddData.get()),
+  open: async (input) => openAmnesia(input, 'amnesia-tdd', await amnesiaTddData.get(), () => amnesiaTddMaps.get()),
   i18n: { messages: MESSAGES, en: { savesPath: 'Documents\\Amnesia\\Main\\<profile>\\save\\ (a .jpg snapshot lies next to the .sav)' } },
 };
 

@@ -3,6 +3,15 @@ import type { Messages } from '@gsrjs/core';
 
 export const MESSAGES: Messages = {
   'am.map': { ru: 'Карта', en: 'Map' },
+  'am.map.player': { ru: 'Игрок', en: 'Player' },
+  'am.edit.world': { ru: 'Объекты карты', en: 'Map objects' },
+  'am.edit.locked': { ru: 'заперто', en: 'locked' },
+  'am.edit.enemyActive': { ru: 'враг активен', en: 'enemy active' },
+  'am.edit.pick': { ru: 'подобрать в инвентарь', en: 'pick up into the inventory' },
+  'am.edit.quests': { ru: 'Задания', en: 'Quests' },
+  'am.edit.notes': { ru: 'Журнал: добавить записку', en: 'Journal: add a note' },
+  'am.edit.questDone': { ru: 'выполнено', en: 'completed' },
+  'am.add.inventory': { ru: 'Инвентарь', en: 'Inventory' },
   'am.hard': { ru: 'Сложный режим', en: 'Hard mode' },
   'am.health': { ru: 'Здоровье', en: 'Health' },
   'am.sanity': { ru: 'Рассудок', en: 'Sanity' },

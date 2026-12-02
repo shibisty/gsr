@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/hpl",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "gsr: shared HPL engine code (Frictional Games: Penumbra, Amnesia): cSerializeClass XML save tree, byte-exact value editing, HPL2 CRC + zlib container, .lang files",
   "license": "MIT",
   "exports": {

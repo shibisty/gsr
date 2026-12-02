@@ -5,8 +5,37 @@ import type { HplLang } from './lang';
 
 export const HPL_DATA_VERSION = 'hpl-data-1';
 
+/** Предмет, который можно положить в инвентарь (из .ent игры и размещений на картах). */
+export interface HplItemDef {
+  /** Файл сущности (entities/item/…/x.ent). */
+  ent: string;
+  /** Тип предмета (eLuxItemType у Amnesia, eGameItemType у Penumbra). */
+  type: number;
+  /** Подтип (SubItemTypeName у Amnesia, SubType у Penumbra). */
+  sub: string;
+  /** Картинка инвентаря (Amnesia: файл в graphics/item; Penumbra: GfxObject). */
+  image: string;
+  /** Запас (HealAmount, OilAmount, CoinAmount…). */
+  amount: number;
+  /** Имена размещений на картах (скрипты ищут предмет по имени: HasItem("key_study_1")). */
+  names: string[];
+  /** Карты, где он лежит. */
+  maps: string[];
+  /** Penumbra: модель в руке, можно ли бросить, есть ли счётчик. */
+  hud?: { model: string; name: string };
+  canDrop?: boolean;
+  hasCount?: boolean;
+  /** Penumbra: название и описание (английский — из .lang по NameCat/NameEntry). */
+  title?: string;
+  desc?: string;
+}
+
 export interface HplData {
   version: string;
+  /** Предметы для добавления в инвентарь (если набор собран с папкой игры целиком). */
+  items?: HplItemDef[];
+  /** Amnesia: записки, которые подбираются на картах (NoteText размещения → Note_<entry>_Name/_Text, картинка — ImageFile .ent). */
+  notes?: { entry: string; image: string; maps: string[] }[];
   /** id игры (penumbra-overture, amnesia-tdd…). */
   game: string;
   langs: { en?: HplLang; ru?: HplLang };

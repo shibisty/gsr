@@ -2,6 +2,12 @@
 import type { Messages } from '@gsrjs/core';
 
 export const MESSAGES: Messages = {
+  'pn.map.player': { ru: 'Игрок', en: 'Player' },
+  'pn.edit.world': { ru: 'Объекты карты', en: 'Map objects' },
+  'pn.edit.locked': { ru: 'заперто', en: 'locked' },
+  'pn.edit.enemyActive': { ru: 'враг активен', en: 'enemy active' },
+  'pn.edit.pick': { ru: 'подобрать в инвентарь', en: 'pick up into the inventory' },
+  'pn.add.inventory': { ru: 'Инвентарь', en: 'Inventory' },
   'pn.map': { ru: 'Карта', en: 'Map' },
   'pn.time': { ru: 'Время в игре', en: 'Play time' },
   'pn.difficulty': { ru: 'Сложность', en: 'Difficulty' },

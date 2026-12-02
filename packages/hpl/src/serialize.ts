@@ -22,6 +22,10 @@ export type HplTag = 'class' | 'class_ptr' | 'var' | 'array' | 'container';
 export class HplNode {
   readonly children: HplNode[] = [];
   parent: HplNode | null = null;
+  /** Место элемента в тексте: от «<» открывающего тега до конца закрывающего (или «/>»). */
+  range: [number, number] = [0, 0];
+  /** Элемент записан одним тегом «<… />» (у пустого набора нет закрывающего тега). */
+  selfClosing = false;
   constructor(
     readonly tag: HplTag | string,
     readonly attrs: Record<string, string>,
@@ -185,6 +189,7 @@ export function parseXml(text: string): HplNode {
       const e = text.indexOf('>', lt);
       const tag = text.slice(lt + 2, e).trim();
       if (cur.tag !== tag) throw new Error(`XML: </${tag}> закрывает <${cur.tag}> (смещение ${lt})`);
+      cur.range[1] = e + 1;
       cur = cur.parent ?? doc;
       i = e + 1;
       continue;
@@ -212,8 +217,9 @@ export function parseXml(text: string): HplNode {
     }
     const node = new HplNode(tag, attrs, spans);
     node.parent = cur;
+    node.range = [lt, 0];
     cur.children.push(node);
-    if (text[p] === '/') i = p + 2;
+    if (text[p] === '/') { i = p + 2; node.range[1] = i; node.selfClosing = true; }
     else { cur = node; i = p + 1; }
   }
   if (cur !== doc) throw new Error(`XML: не закрыт <${cur.tag}>`);
@@ -293,9 +299,36 @@ export function hplClasses(top: HplNode): Map<string, number> {
   return m;
 }
 
-/** Правка: замены значений val в исходном тексте; остальное — байт в байт. */
+/** Описание нового узла для вставки (как его печатает TinyXML). */
+export type HplSpec =
+  | { var: string; type: number; val: number | boolean | string | number[] }
+  | { item: number | boolean | string | number[]; type: number }
+  | { class: string; name?: string; ptr?: boolean; kids: HplSpec[] }
+  | { container: string; type: number; classType?: string; kids: HplSpec[] };
+
+/** Текст узла: отступ — 4 пробела на уровень, как у TinyXML. */
+export function hplSpecXml(n: HplSpec, depth: number): string {
+  const pad = '    '.repeat(depth);
+  if ('var' in n) return `${pad}<var type="${n.type}" name="${escapeAttr(n.var)}" val="${escapeAttr(encodeValue(n.type, n.val))}" />`;
+  if ('item' in n) return `${pad}<var val="${escapeAttr(encodeValue(n.type, n.item))}" />`;
+  const head = 'class' in n
+    ? `<${n.ptr ? 'class_ptr' : 'class'} type="${escapeAttr(n.class)}" name="${escapeAttr(n.name ?? '')}"`
+    : `<container type="${n.type}" name="${escapeAttr(n.container)}"${n.classType ? ` class_type="${escapeAttr(n.classType)}"` : ''}`;
+  const tag = 'class' in n ? (n.ptr ? 'class_ptr' : 'class') : 'container';
+  if (!n.kids.length) return `${pad}${head} />`;
+  return [`${pad}${head}>`, ...n.kids.map((k) => hplSpecXml(k, depth + 1)), `${pad}</${tag}>`].join('\n');
+}
+
+/** Глубина узла в документе (корень SaveGame — 0, верхний класс — 1). */
+function depthOf(n: HplNode): number { let d = 1; for (let p = n.parent; p; p = p.parent) d++; return d; }
+/** Строка, на которой стоит элемент: начало строки и её отступ. */
+function lineStart(t: string, at: number): number { let i = at; while (i > 0 && t[i - 1] !== '\n') i--; return i; }
+
+/** Правка: замены значений val и вставка / удаление узлов в исходном тексте; остальное — байт в байт. */
 export class HplEditor {
   private readonly subs = new Map<HplNode, string>();
+  private readonly adds = new Map<HplNode, HplSpec[]>();
+  private readonly dels = new Set<HplNode>();
   constructor(private readonly save: HplSave) {}
   /** Задать значение (по типу узла). */
   set(node: HplNode, v: number | boolean | string | number[]): void {
@@ -307,15 +340,60 @@ export class HplEditor {
     if (!node.spans.val) throw new Error(`HPL: у ${node.path() || node.tag} нет значения val`);
     this.subs.set(node, raw);
   }
-  get size(): number { return this.subs.size; }
+  /** Добавить элементы в конец набора (container / array). */
+  append(list: HplNode, ...items: HplSpec[]): void {
+    if (list.tag !== 'container' && list.tag !== 'array') throw new Error(`HPL: ${list.path()} — не набор`);
+    this.adds.set(list, [...(this.adds.get(list) ?? []), ...items]);
+  }
+  /** Удалить узел (элемент набора). */
+  remove(node: HplNode): void { this.dels.add(node); }
+  get size(): number { return this.subs.size + this.adds.size + this.dels.size; }
   /** Новый текст XML (байтовая строка). */
   text(): string {
-    const list = [...this.subs].map(([n, raw]) => ({ at: n.spans.val!, s: escapeAttr(raw) })).sort((a, b) => a.at[0] - b.at[0]);
     const t = this.save.text;
+    const inDel = (n: HplNode) => { for (let p: HplNode | null = n; p; p = p.parent) if (this.dels.has(p)) return true; return false; };
+    const reps: { at: [number, number]; s: string }[] = [];
+    for (const [n, raw] of this.subs) if (!inDel(n)) reps.push({ at: n.spans.val!, s: escapeAttr(raw) });
+    for (const n of this.dels) {
+      if (n.parent && inDel(n.parent)) continue;
+      // вместе с отступом и переводом строки перед элементом
+      let a = lineStart(t, n.range[0]);
+      if (t.slice(a, n.range[0]).trim()) a = n.range[0];
+      else if (a > 0) { a--; if (a > 0 && t[a - 1] === '\r') a--; }
+      reps.push({ at: [a, n.range[1]], s: '' });
+    }
+    for (const [list, items] of this.adds) {
+      if (inDel(list)) continue;
+      const d = depthOf(list);
+      const body = items.map((k) => hplSpecXml(k, d + 1)).join('\n');
+      const left = this.removedCount(list);
+      const size = list.children.length - left + items.length;
+      if (list.spans.size) reps.push({ at: list.spans.size, s: String(size) });
+      if (list.selfClosing) {
+        // <container … /> → <container …>…</container>
+        let e = list.range[1] - 2;
+        while (e > list.range[0] && /\s/.test(t[e - 1]!)) e--;
+        reps.push({ at: [e, list.range[1]], s: `>\n${body}\n${'    '.repeat(d)}</${list.tag}>` });
+      } else {
+        const close = t.lastIndexOf('</', list.range[1] - 1);
+        const ls = lineStart(t, close);
+        const at = t.slice(ls, close).trim() ? close : ls;
+        reps.push({ at: [at, at], s: at === ls ? `${body}\n` : `\n${body}\n${'    '.repeat(d)}` });
+      }
+    }
+    for (const n of this.dels) {
+      const list = n.parent;
+      if (list && list.spans.size && !this.adds.has(list) && !inDel(list)) reps.push({ at: list.spans.size, s: String(list.children.length - this.removedCount(list)) });
+    }
+    const list = reps.sort((a, b) => a.at[0] - b.at[0] || a.at[1] - b.at[1]);
     let out = '', pos = 0;
-    for (const { at, s } of list) { out += t.slice(pos, at[0]) + s; pos = at[1]; }
+    for (const { at, s } of list) {
+      if (at[0] < pos) continue; // перекрытие (значение внутри удалённого узла)
+      out += t.slice(pos, at[0]) + s; pos = at[1];
+    }
     return out + t.slice(pos);
   }
+  private removedCount(list: HplNode): number { return list.children.filter((c) => this.dels.has(c)).length; }
   /** Байты файла: XML как есть или снова сжатый вид с CRC. */
   async build(): Promise<Uint8Array> {
     const xml = latin1Bytes(this.text());

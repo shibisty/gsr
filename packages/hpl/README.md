@@ -21,6 +21,8 @@ if (health) ed.set(health, 100);
 const edited = await ed.build();
 ```
 
+Structural edits keep the rest of the file byte for byte too: `ed.append(list, { class: 'cLuxInventory_Item_SaveData', kids: [...] })` adds a node to a container (an empty `<container … />` is opened), `ed.remove(node)` deletes one. Level plans of a game (`hplMapsSource`, `hplLayer`, `hplLevelOf`, `hplToPlan`) and map objects (`HplMapObject`, `doc.extra.hplMap`) are shared by the Penumbra and Amnesia packages.
+
 ## About gsr
 
 gsr (Game Save Reader) is a TypeScript library for reading, editing and writing game save files: a small core and one package per game. It runs in browsers, Web Workers, Deno, Node ≥ 20 and Bun; everything works locally, on bytes you pass in. The Game Save Viewer browser extension is built on it.

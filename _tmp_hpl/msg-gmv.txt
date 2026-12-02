@@ -1,0 +1,7 @@
+tools/hpl-plan.ts: растр плана уровня HPL для карт gsr
+
+Уровни Amnesia (.map) и Penumbra (.dae) грузятся загрузчиками hpl1/hpl2,
+сверху — полы и стены в клетках (формат .plan для gsr/tools/hpl-pack).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013ErSvywkt4m7Hv6LVz23Ld

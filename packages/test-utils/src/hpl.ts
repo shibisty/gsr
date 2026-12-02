@@ -99,7 +99,7 @@ export function penumbraSave(o: { map?: string; health?: number; extra?: HNode[]
     hlist('mlstScriptVars', 'cScriptVar', [scriptVar('GotFlashlight', 1), scriptVar('RadioMsg', 3)]),
     hptrs('mlstWorlds', [
       world('level01_01_outside.dae', 'Outside', [ent('cGameItem_SaveData', 'battery_1', 5, 'battery.ent', false)]),
-      world(map, 'Mine Entrance', [ent('cGameSwingDoor_SaveData', 'door_1', 8, 'door.ent'), ent('cGameItem_SaveData', 'glowstick_1', 5, 'glowstick.ent')]),
+      world(map, 'Mine Entrance', [{ ...ent('cGameSwingDoor_SaveData', 'door_1', 8, 'door.ent'), kids: [...(ent('cGameSwingDoor_SaveData', 'door_1', 8, 'door.ent') as { kids: HNode[] }).kids, hb('mbLocked', true)] } as HNode, ent('cGameItem_SaveData', 'glowstick_1', 5, 'glowstick.ent')]),
     ]),
   ]);
 }
@@ -112,7 +112,7 @@ export function amnesiaSave(o: { pigs?: boolean; hard?: boolean; oil?: number } 
     hs('msName', name), hb('mbFullGameSave', true), hb('mbActive', active), hi('mlEntityType', 0), hi('mlID', id), hs('msFileName', file), hm('m_mtxOnLoadTransform'), hf('mfHealth', 100),
   ], true);
   const item = (name: string, type: number, entry: string, count = 1, amount = 0) => hcls('cLuxInventory_Item_SaveData', '', [
-    hs('msName', name), hi('mlType', type), hs('msSubType', ''), hs('msVal', ''), hs('msExtraVal', ''), hs('msImageFile', `${name}.tga`), hf('mfAmount', amount), hi('mlCount', count),
+    hs('msName', name), hi('mlType', type), hs('msSubType', entry === 'OilPotion' ? entry : ''), hs('msVal', ''), hs('msExtraVal', ''), hs('msImageFile', `${name}.tga`), hf('mfAmount', amount), hi('mlCount', count),
     hs('msGameNameEntry', `ItemName_${entry}`), hs('msGameDescEntry', `ItemDesc_${entry}`),
   ]);
   const savedMap = (file: string, entry: string, vars: HNode[], ents: HNode[], cls = 'cLuxSavedGameMap') => hcls(cls, '', [
@@ -122,11 +122,20 @@ export function amnesiaSave(o: { pigs?: boolean; hard?: boolean; oil?: number } 
     hptrs(cls === 'cLuxSavedMap' ? 'mlstEntities' : 'mlstFullEntities', ents),
     hlist('mlstVars', 'cLuxScriptVar', vars),
   ], cls !== 'cLuxSavedMap');
+  const door = hcls('cLuxProp_SwingDoor_SaveData', '', [
+    hs('msName', 'door_study'), hb('mbFullGameSave', true), hb('mbActive', true), hi('mlEntityType', 0), hi('mlID', 20), hs('msFileName', 'entities/door/castle_door.ent'), hm('m_mtxOnLoadTransform'), hf('mfHealth', 100),
+    hcls('cEngineMeshEntity_SaveData', 'mMeshEntity', [hb('mbActive', true), hb('mbVisible', true), { k: 'var', type: 9, name: 'm_mtxTransform', val: [1, 0, 0, 2, 0, 1, 0, 0, 0, 0, 1, -6, 0, 0, 0, 1].map((x) => x.toFixed(6)).join(' ') }]),
+    hb('mbLocked', true), hb('mbBroken', false), hb('mbClosed', true),
+  ], true);
+  const grunt = hcls('cLuxEnemy_Grunt_SaveData', '', [
+    hs('msName', 'servant_grunt_1'), hb('mbFullGameSave', true), hb('mbActive', true), hi('mlEntityType', 2), hi('mlID', 30), hs('msFileName', 'entities/enemy/servant_grunt.ent'), hm('m_mtxOnLoadTransform'), hf('mfHealth', 100),
+    hcls('cEngineCharacterBody_SaveData', 'mCharBody', [hb('mbActive', true), hv3('mvPosition', [8, 1, -2]), hf('mfYaw', 1)]),
+  ], true);
   const cur = pigs ? '01_mansion_01.map' : '02_old_archives.map';
   return hcls('cLuxSaveGame_SaveData', '', [
     ...(pigs ? [] : [hb('mbHardmode', !!o.hard)]),
     hs('msMapFolder', 'maps/main/'),
-    { ...savedMap(cur, pigs ? 'Mansion01' : 'OldArchives', [luxVar('Door1', '1')], [prop('key_study_1', 12, 'key_study.ent'), prop('potion_oil_1', 13, 'potion_oil.ent', false)], 'cLuxSavedMap'), name: 'mMap' } as HNode,
+    { ...savedMap(cur, pigs ? 'Mansion01' : 'OldArchives', [luxVar('Door1', '1')], [prop('key_study_1', 12, 'entities/item/key_study/key_study.ent'), prop('potion_oil_1', 13, 'entities/item/potion_oil/potion_oil.ent', false), door, grunt], 'cLuxSavedMap'), name: 'mMap' } as HNode,
     hcls('cLuxInventory_SaveData', 'mInventory', [
       hb('mbDisabled', false), hi('mlEquippedHandItem', -1),
       hlist('mvItems', 'cLuxInventory_Item_SaveData', pigs

@@ -57,4 +57,32 @@ describe('Penumbra', () => {
     const rq = await reg.open({ name: 'a.sav', bytes: hplBytes(penumbraSave({ map: 'level03.dae' })) });
     expect(rq.game).toBe('penumbra-requiem');
   });
+
+  it('map objects, unlocking, picking up and adding items into slots', async () => {
+    const base = pack('penumbra-overture');
+    penumbraOvertureData.use({ ...base, items: [
+      { ent: 'models/items/glowstick.ent', type: 7, sub: 'glowstick', image: 'glowstick.bmp', amount: 1, names: ['glowstick_1'], maps: [], hud: { model: 'glowstick_hud.dae', name: 'glowstick' }, canDrop: false, hasCount: false, title: 'Glowstick' },
+      { ent: 'models/items/battery.ent', type: 3, sub: '', image: 'battery.bmp', amount: 1, names: [], maps: [], hasCount: true, title: 'Battery' },
+    ] });
+    const doc = await reg.open({ name: 'save.sav', bytes: hplBytes(penumbraSave()) });
+    const x = (doc.extra as { hplMap: import('@gsrjs/hpl').HplMapExtra }).hplMap;
+    expect(x.map).toBe('level01_02_mine_entrance');
+    expect(x.objects.map((o) => o.kind)).toEqual(['player', 'door', 'supply']);
+    expect(Object.keys(x.others!)).toEqual(['level01_01_outside', 'level01_02_mine_entrance']);
+    const m = doc.edit!;
+    const door = x.objects.find((o) => o.kind === 'door')!, stick = x.objects.find((o) => o.kind === 'supply')!;
+    m.set(door.edits![0]!.key, 0);
+    m.set(stick.edits!.find((e) => e.key.startsWith('pick:'))!.key, 1);
+    m.additions!.add('player', 1, 2);
+    const s = parseHplSave(await m.build());
+    const w = s.top.items('mlstWorlds')[1]!.items('mlstEntities');
+    expect(w[0]!.bool('mbLocked')).toBe(false);
+    expect(w[1]!.bool('mbActive')).toBe(false);
+    const inv = s.top.child('mInventory')!;
+    expect(inv.items('mlstItems').find((i) => i.str('msName') === 'battery')!.int('mlCount')).toBe(5);
+    const added = inv.items('mlstItems').find((i) => i.str('msName') === 'glowstick_1')!;
+    expect([added.wstr('msGameName'), added.int('mItemType'), added.str('msHudModelFile')]).toEqual(['Glowstick', 7, 'glowstick_hud.dae']);
+    expect(inv.items('mlstSlots').map((sl) => sl.str('msItemName'))).toEqual(['flashlight', 'glowstick_1']);
+    penumbraOvertureData.use(base);
+  });
 });

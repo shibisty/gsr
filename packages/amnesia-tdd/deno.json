@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/amnesia-tdd",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "gsr: Amnesia: The Dark Descent saves (.sav): player, inventory, journal, global and map variables, visited maps and their objects, editing",
   "license": "MIT",
   "exports": {

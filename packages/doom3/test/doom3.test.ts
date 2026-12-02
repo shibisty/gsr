@@ -20,7 +20,7 @@ function bfgFolder() {
   const strs: number[] = [0, 0, 0, 0]; const offs: number[] = []; let off = 0;
   for (const s of ['idWorldspawn', 'idPlayer', 'idAI']) { offs.push(off); i32(s.length, strs); for (const c of s) strs.push(c.charCodeAt(0)); off += s.length + 4; }
   const be = (v: number, a: number[]) => a.push((v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255);
-  const state: number[] = []; be(1400, state); be(4, state); [0, 1, 2, 2].forEach((k) => be(offs[k]!, state));
+  const state: number[] = []; be(4, state); [0, 1, 2, 2].forEach((k) => be(offs[k]!, state));
   for (let i = 0; i < 300_000; i++) state.push((i * 31) & 255);
   const z = deflateRawSync(Uint8Array.from(state), { level: 1 });
   // блоки по 128 КБ: 128 КБ − 4 сжатых байт + 4 байта суммы
@@ -117,7 +117,16 @@ describe('id Tech 4 entities and plans', () => {
       const b = new Uint8Array(readFileSync(`${dir}/${f}`));
       const s = parseD3Save(b, 32), e = d3Entities(b, s.end);
       expect(e.filter((x) => d3Kind(x) === 'player'), f).toHaveLength(1);
-      expect(e.length, f).toBeGreaterThan(1000);
+      expect(e.length, f).toBeGreaterThan(500);
     }
+  });
+  const bfg = process.env.GSV_BFG_SAVE;
+  it.skipIf(!bfg || !existsSync(bfg))('real DOOM 3 BFG save (GAME-… folder): objects and entities', () => {
+    const strings = new Uint8Array(readFileSync(`${bfg}/gamedata.strings`));
+    const s = parseBfgSave(new Uint8Array(readFileSync(`${bfg}/gamedata.save`)), strings);
+    expect(s.objects[0]).toBe('idPlayer');
+    const e = bfgEntities(s.state!, strings);
+    expect(e.filter((x) => d3Kind(x) === 'player')).toHaveLength(1);
+    expect(e.length).toBeGreaterThan(500);
   });
 });

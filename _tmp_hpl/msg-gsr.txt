@@ -1,0 +1,27 @@
+Penumbra и Amnesia: карты уровней, объекты, правка структуры; DOOM 3 BFG на настоящем сейве
+
+hpl 0.1.4: HplEditor умеет вставлять и удалять узлы (append / remove,
+пустой <container … /> раскрывается), остальной файл — байт в байт;
+HplEdits: обратные флажки, свои действия, добавление из каталога;
+наборы планов hpl-maps-1 (hplMapsSource, hplLayer, hplLevelOf,
+hplToPlan), объекты карты для doc.extra.hplMap; HplData.items и notes.
+
+Amnesia TDD / AMFP 0.1.4: объекты текущей карты (место — mvBodies[0],
+у врагов mCharBody), отпереть/запереть двери, выключить врага,
+подобрать предмет, добавить предметы как cLuxInventory::AddItem
+(зелья складываются, огниво и монеты — счётчики игрока), задания
+«выполнено», недостающие записки журнала; планы 37 и 16 уровней.
+Penumbra 0.1.4: объекты всех посещённых карт, двери, враги,
+подобрать/добавить предмет в свободную ячейку; планы 25 уровней
+Overture; мусорный mfGameTime не показывается.
+
+Сборка: tools/hpl-pack/items.ts (каталог из .ent и размещений),
+tools/hpl-pack/maps.py (растры gmv/tools/hpl-plan.ts → слои).
+Проверено на 16 настоящих сейвах Penumbra/Amnesia.
+
+doom3 0.1.5: поток BFG начинается с числа объектов (номера сборки нет)
+— список объектов и сущности BFG читаются; тест на настоящем сейве
+(GSV_BFG_SAVE). all 0.1.5.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013ErSvywkt4m7Hv6LVz23Ld

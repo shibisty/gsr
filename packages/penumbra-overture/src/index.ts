@@ -16,12 +16,14 @@
  */
 // @gsrjs/penumbra-overture — Penumbra: Overture. Разбор сейва — здесь же; Black Plague и Requiem берут его отсюда.
 import type { SaveGame } from '@gsrjs/core';
-import { hplDataSource, type HplDataSource } from '@gsrjs/hpl';
+import { hplDataSource, hplMapsSource, type HplDataSource, type HplMapsSource } from '@gsrjs/hpl';
 import { openPenumbra, penumbraSniff } from './document';
 import { MESSAGES } from './messages';
 
 /** Встроенный набор данных Overture (тексты записок, названия карт и предметов из English.lang). */
 export const penumbraOvertureData: HplDataSource = hplDataSource(() => new URL('../data/penumbra-overture.gsvpack', import.meta.url));
+/** Встроенные планы уровней (tools/hpl-pack/maps.py). */
+export const penumbraOvertureMaps: HplMapsSource = hplMapsSource(new URL('../data/penumbra-overture-maps.gsvpack', import.meta.url));
 
 export const penumbraOverture: SaveGame = {
   id: 'penumbra-overture',
@@ -33,7 +35,7 @@ export const penumbraOverture: SaveGame = {
   extensions: ['sav'],
   savesPath: 'Документы\\Penumbra Overture\\Episode1\\save\\ (папки auto, spot, favorite)',
   sniff: (head, name) => penumbraSniff(head, name, 60),
-  open: async (input) => openPenumbra(input, 'penumbra-overture', await penumbraOvertureData.get()),
+  open: async (input) => openPenumbra(input, 'penumbra-overture', await penumbraOvertureData.get(), () => penumbraOvertureMaps.get()),
   i18n: { messages: MESSAGES, en: { savesPath: 'Documents\\Penumbra Overture\\Episode1\\save\\ (auto, spot, favorite folders)' } },
 };
 

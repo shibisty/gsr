@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/amnesia-amfp",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "gsr: Amnesia: A Machine for Pigs saves (.sav), on the Amnesia: The Dark Descent code",
   "license": "MIT",
   "exports": {

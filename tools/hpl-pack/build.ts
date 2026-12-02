@@ -1,11 +1,12 @@
 // Набор данных игры на HPL из её языковых файлов (нужные категории): packages/<game>/data/<game>.gsvpack.
 //   npx vite-node tools/hpl-pack/build.ts -- <game> <папка игры>
 // Penumbra: redist/config/English.lang (Requiem: только expansion01/config/English_exp.lang — LanguageFile в requiem_default_settings.cfg); Amnesia: config/base_{english,russian}.lang (общие предметы) + config/lang_main/{english,russian}.lang.
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { encodePack } from '@gsrjs/codecs';
 import { HPL_DATA_VERSION, mergeLang, parseLang, type HplData, type HplLang } from '@gsrjs/hpl';
+import { amnesiaItems, amnesiaNotes, penumbraItems } from './items';
 
 const PENUMBRA_CATS = ['Items', 'Notes', 'PersonalNotes', 'SaveNames', 'SaveNames_exp', 'Notebook'];
 const AMNESIA_CATS = ['Inventory', 'Journal', 'Levels'];
@@ -29,6 +30,15 @@ const load = (files: string[]): HplLang => mergeLang(...files.map((f) => {
   return parseLang(readFileSync(p, 'utf8'), g.cats);
 }));
 const data: HplData = { version: HPL_DATA_VERSION, game, langs: { en: load(g.en), ...(g.ru ? { ru: load(g.ru) } : {}) }, sources };
+// каталог предметов — если папка игры целиком (есть entities или models)
+if (existsSync(join(dir, 'entities')) || existsSync(join(dir, 'redist', 'models'))) {
+  const items = game.startsWith('amnesia') ? amnesiaItems(dir)
+    : penumbraItems(join(dir, 'redist'), mergeLang(...g.en.map((f) => parseLang(readFileSync(join(dir, f), 'utf8'), ['Items', 'Notes']))));
+  if (items.length) data.items = items;
+  const notes = game.startsWith('amnesia') ? amnesiaNotes(dir) : [];
+  if (notes.length) data.notes = notes;
+  console.log(`items: ${items.length}, notes: ${notes.length}`);
+}
 const out = `packages/${game}/data/${game}.gsvpack`;
 const pack = encodePack(data, [], (b) => deflateSync(b, { level: 9 }));
 writeFileSync(out, pack);

@@ -5,8 +5,10 @@
 //   mGlobalDataHandler — глобальные переменные; mpSavedMaps — состояние остальных посещённых карт.
 // Переменные скриптов хранятся строками (msVal), как их держит игра.
 import { getLocale, registerMessages, simpleTable, tr, type InfoRow, type ListBlock, type SaveDocument, type SaveInput, type Scalar } from '@gsrjs/core';
-import { hplClasses, hplFieldTable, HplEdits, hplSnapshotEntities, hplText, parseHplSave, type HplData, type HplNode } from '@gsrjs/hpl';
+import { hplClasses, hplFieldTable, HplEdits, hplMapKey, hplSnapshotEntities, hplText, parseHplSave, type HplData, type HplMapExtra, type HplMaps, type HplNode } from '@gsrjs/hpl';
+import { amAddItem, amObjects } from './world';
 import { ENTITY_TYPES, ITEM_TYPES, MESSAGES } from './messages';
+import { amItemType as amItemTypeOf } from './world';
 
 registerMessages(MESSAGES);
 
@@ -33,7 +35,7 @@ const mtxPos = (m: number[]) => (m.length === 16 ? [m[3]!, m[7]!, m[11]!] : []);
 const base = (f: string) => f.replace(/^.*[\\/]/, '').replace(/\.map$/i, '');
 const loc = (t: { ru: string; en: string } | undefined, d: string) => (t ? (getLocale() === 'en' ? t.en : t.ru) : d);
 
-export async function openAmnesia(input: SaveInput, game: AmnesiaGame, data: HplData | null): Promise<SaveDocument> {
+export async function openAmnesia(input: SaveInput, game: AmnesiaGame, data: HplData | null, plans: () => Promise<HplMaps | null> = async () => null): Promise<SaveDocument> {
   const save = parseHplSave(input.bytes);
   const top = save.top;
   if (top.type !== 'cLuxSaveGame_SaveData') throw new Error(tr('am.notAmnesia', { top: top.type }));
@@ -152,6 +154,30 @@ export async function openAmnesia(input: SaveInput, game: AmnesiaGame, data: Hpl
     ed.add(it.child('mlCount'), tr('am.edit.items'), itemName(it), { min: 0 });
     if (it.num('mfAmount')) ed.add(it.child('mfAmount'), tr('am.edit.items'), `${itemName(it)}: ${tr('am.inv.col.amount')}`, { min: 0 });
   }
+  for (const q of quests) ed.add(q.child('mbActive'), tr('am.edit.quests'), `${L('Journal', q.str('msTextEntry')) ?? L('Journal', q.str('msNameEntry')) ?? q.str('msName')}: ${tr('am.edit.questDone')}`, {}, true);
+  const catalog = data?.items ?? [];
+  // записки, которых нет в журнале: добавить, как их кладёт cLuxJournal::AddNote
+  const haveNotes = new Set(notes.map((n) => n.str('msNameEntry')));
+  const noteList = j?.child('mvNotes');
+  if (noteList) for (const n of data?.notes ?? []) {
+    const nameEntry = `Note_${n.entry}_Name`;
+    if (haveNotes.has(nameEntry)) continue;
+    const img = `graphics/item/${n.image}`.replace(/\.[a-z0-9]+$/i, '');
+    const ext = /\.[a-z0-9]+$/i.exec(n.image)?.[0] ?? '';
+    ed.action({ key: `note:${n.entry}`, group: tr('am.edit.notes'), label: L('Journal', nameEntry) ?? n.entry, kind: 'bool', value: 0, hint: n.maps.join(', ') }, (e, v) => {
+      if (v !== 1 && v !== '1') return;
+      e.append(noteList, { class: 'cLuxNote', kids: [
+        { var: 'msNameEntry', type: 4, val: nameEntry }, { var: 'msTextEntry', type: 4, val: `Note_${n.entry}_Text` },
+        { var: 'msIconFile', type: 4, val: `${img}_icon${ext}` }, { var: 'msImageFile', type: 4, val: `${img}_large${ext}` },
+      ] });
+    });
+  }
+  const objects = amObjects(top, { pigs, items: catalog, itemName: (sub) => L('Inventory', `ItemName_${sub}`) }, ed);
+  if (catalog.length && inv?.child('mvItems')) {
+    ed.additions([{ key: 'player', label: tr('am.add.inventory') }], () => true, (e, list) => {
+      for (const a of list) { const d = catalog[a.id]; if (d) amAddItem(top, e, pigs, d, d.names[0] ?? d.sub, a.count); }
+    });
+  }
   for (const v of gvars) ed.add(v.child('msVal'), tr('am.edit.gvars'), v.str('msName'));
   for (const m of allMaps) for (const v of m.items('mlstVars')) ed.add(v.child('msVal'), tr('am.edit.mvars'), `${mapName(m)}: ${v.str('msName')}`);
 
@@ -203,7 +229,14 @@ export async function openAmnesia(input: SaveInput, game: AmnesiaGame, data: Hpl
       { label: tr('am.diag.variant'), value: found ? tr(`am.game.${found}`) : '—', ok: found ? true : null },
     ],
     edit: ed.model(input.name, input.bytes),
-    extra: { amnesia: { game, map: map ? base(mapFile(map)) : '', maps: allMaps.map((m) => base(mapFile(m))) } },
+    extra: {
+      amnesia: { game, map: map ? base(mapFile(map)) : '', maps: allMaps.map((m) => base(mapFile(m))) },
+      hplMap: {
+        game, map: map ? hplMapKey(mapFile(map)) : '', plans, objects,
+        visited: Object.fromEntries(allMaps.map((m) => [hplMapKey(mapFile(m)), mapName(m)])),
+      } satisfies HplMapExtra,
+      addable: catalog.map((d, id) => ({ id, name: L('Inventory', `ItemName_${d.sub}`) ?? d.sub, kind: loc(ITEM_TYPES[game][amItemTypeOf(pigs, d.type)], String(d.type)), section: d.names[0] ?? d.sub })),
+    },
     async snapshot() {
       const entities = hplSnapshotEntities(top);
       entities.unshift({ id: 'header', type: 'header', props: { map: map ? mapFile(map) : '', hard } as Record<string, Scalar> });

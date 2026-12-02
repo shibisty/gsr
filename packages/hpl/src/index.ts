@@ -20,3 +20,4 @@ export * from './serialize';
 export * from './lang';
 export * from './view';
 export * from './data';
+export * from './maps';

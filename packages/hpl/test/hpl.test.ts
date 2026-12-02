@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { amnesiaSave, hplBytes, hplXml, penumbraSave } from '@gsrjs/test-utils';
-import { HplEditor, hplCrc, hplSniff, latin1Bytes, parseHplSave, parseLang, decodeWString, encodeValue } from '@gsrjs/hpl';
+import { HplEditor, HplType, hplCrc, hplSniff, latin1Bytes, parseHplSave, parseLang, decodeWString, encodeValue } from '@gsrjs/hpl';
 
 describe('HPL serialization', () => {
   it('parses the class tree', () => {
@@ -27,6 +27,29 @@ describe('HPL serialization', () => {
     expect(out).toBe(hplXml(penumbraSave()).replace('val="75.500000"', 'val="100.000000"').replace('name="msOnRadioEndCallback" val=""', 'name="msOnRadioEndCallback" val="a&lt;b&quot;c"'));
     const s2 = parseHplSave(new TextEncoder().encode(out));
     expect(s2.top.str('msOnRadioEndCallback')).toBe('a<b"c');
+  });
+  it('appends and removes list items, matching a save printed with them', async () => {
+    const base = penumbraSave();
+    const s = parseHplSave(hplBytes(base));
+    const items = s.top.child('mInventory')!.child('mlstItems')!;
+    const ed = new HplEditor(s);
+    ed.remove(items.children[1]!);
+    ed.append(items, { class: 'cInventoryItem_GlobalSave', kids: [{ var: 'msName', type: HplType.String, val: 'key_1' }, { var: 'mlCount', type: HplType.Int32, val: 2 }] });
+    const s2 = parseHplSave(await ed.build());
+    const it2 = s2.top.child('mInventory')!.items('mlstItems');
+    expect(it2).toHaveLength(3);
+    expect(it2[2]!.str('msName')).toBe('key_1');
+    expect(it2[2]!.int('mlCount')).toBe(2);
+    expect(it2[1]!.wstr('msGameName')).toBe('Glowstick');
+    // в пустой набор (<container … />)
+    const s3 = parseHplSave(await ed.build());
+    const empty = [...s3.top.walk()].find((n) => n.tag === 'container' && n.selfClosing)!;
+    const ed3 = new HplEditor(s3);
+    ed3.append(empty, { item: 7, type: HplType.Int32 });
+    const s4 = parseHplSave(await ed3.build());
+    const again = [...s4.top.walk()].find((n) => n.path() === empty.path())!;
+    expect(again.children.map((c) => c.raw)).toEqual(['7']);
+    expect(again.selfClosing).toBe(false);
   });
   it('reads and writes the compressed HPL2 form', async () => {
     const xml = hplBytes(amnesiaSave());

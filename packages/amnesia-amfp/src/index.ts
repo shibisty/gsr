@@ -15,11 +15,13 @@
  */
 // @gsrjs/amnesia-amfp — Amnesia: A Machine for Pigs на коде The Dark Descent.
 import type { SaveGame } from '@gsrjs/core';
-import { hplDataSource, type HplDataSource } from '@gsrjs/hpl';
+import { hplDataSource, hplMapsSource, type HplDataSource, type HplMapsSource } from '@gsrjs/hpl';
 import { AMNESIA_MESSAGES, amnesiaSniff, openAmnesia } from '@gsrjs/amnesia-tdd';
 
 /** Встроенный набор данных A Machine for Pigs (языковые файлы игры). */
 export const amnesiaAmfpData: HplDataSource = hplDataSource(() => new URL('../data/amnesia-amfp.gsvpack', import.meta.url));
+/** Встроенные планы уровней (tools/hpl-pack/maps.py). */
+export const amnesiaAmfpMaps: HplMapsSource = hplMapsSource(new URL('../data/amnesia-amfp-maps.gsvpack', import.meta.url));
 
 export const amnesiaAmfp: SaveGame = {
   id: 'amnesia-amfp',
@@ -31,7 +33,7 @@ export const amnesiaAmfp: SaveGame = {
   extensions: ['sav'],
   savesPath: 'Документы\\Amnesia\\Pig\\<профиль>\\save\\',
   sniff: (head) => amnesiaSniff(head, 'amnesia-amfp'),
-  open: async (input) => openAmnesia(input, 'amnesia-amfp', await amnesiaAmfpData.get()),
+  open: async (input) => openAmnesia(input, 'amnesia-amfp', await amnesiaAmfpData.get(), () => amnesiaAmfpMaps.get()),
   i18n: { messages: AMNESIA_MESSAGES, en: { savesPath: 'Documents\\Amnesia\\Pig\\<profile>\\save\\' } },
 };
 

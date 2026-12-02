@@ -75,9 +75,9 @@ export function parseBfgSave(bytes: Uint8Array, strings?: Uint8Array): BfgSave {
     state = inflateRaw(unblock(bytes.subarray(4 + r.p)));
     // состояние пишется idFile::WriteBig — числа big-endian
     const dv = new DataView(state.buffer, state.byteOffset, state.byteLength);
-    build = dv.getInt32(0, false);
-    const count = dv.getInt32(4, false);
-    if (count > 0 && count < 100000 && 8 + count * 4 <= state.length) for (let i = 0; i < count; i++) objects.push(bfgString(strings, dv.getInt32(8 + i * 4, false)));
+    // idGameLocal::SaveGame начинает с WriteObjectList: число объектов, затем смещения имён классов (номера сборки в потоке нет)
+    const count = dv.getInt32(0, false);
+    if (count > 0 && count < 100000 && 4 + count * 4 <= state.length) for (let i = 0; i < count; i++) objects.push(bfgString(strings, dv.getInt32(4 + i * 4, false)));
   } catch { /* поток не распаковался — остаётся заголовок */ }
   return { game, map, consoleUsed, serverInfo, state, build, objects };
 }
