@@ -93,8 +93,8 @@ What a save document holds for every game (`SaveDocument`: summary, stats, lists
 | Quake II | `game.ssv`, `server.ssv`, `<map>.sav` | ✅ health, weapon, name | ✅ all items, ammo limits | ◐ help computer messages | ◐ kills, secrets, goals, map entities (table) | — | — | ✅ inventory, health, skill (each in its own file) |
 | Return to Castle Wolfenstein | `.svg` (v13–18) | ✅ health, armor, weapon, position, play time | ✅ weapons with ammo and clips | — | ◐ map entities with AI and script names (table) | — | — | ✅ health, armor, ammo, clips |
 | RealRTCW | `.svg` | ◐ health, armor, weapon, position | ✅ weapons with ammo and clips | — | — | — | — | — |
-| Doom 3, Resurrection of Evil | `.save` + `.txt` | ◐ armor, data carried between maps | ✅ weapons, ammo, items, PDAs, videos, e-mails | — | ◐ object list by class | — | — | — |
-| DOOM 3: BFG Edition | `gamedata.save`, `gamedata.strings`, `game.details` | ◐ episode, difficulty, play time | — | — | ◐ map and location, object list by class | — | — | — |
+| Doom 3, Resurrection of Evil | `.save` + `.txt` | ◐ armor, data carried between maps, player position | ✅ weapons, ammo, items, PDAs, videos, e-mails | — | ✅ level plan (built-in, all maps) with the player, monsters (alive, killed, not spawned), people, items, doors, places, exit; object list by class | — | ✅ level plans | — |
+| DOOM 3: BFG Edition | `gamedata.save`, `gamedata.strings`, `game.details` | ◐ episode, difficulty, play time | — | — | ◐ map and location, level plan with objects (not yet checked on real saves), object list by class | — | ✅ level plans (incl. The Lost Mission) | — |
 | Quake 4 | `.save` | ◐ armor, data carried between maps | ✅ weapons, ammo | — | ◐ object list by class | — | — | — |
 
 Every game also has a snapshot (`doc.snapshot()`) for comparing two saves with `diffSnapshots`. Quake II and DOOM 3: BFG Edition keep one save in several files: open any of them and pass the others as `companions`.

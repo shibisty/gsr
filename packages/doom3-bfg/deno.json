@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/doom3-bfg",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "gsr: DOOM 3: BFG Edition saves (gamedata.save, game.details): episode, map, difficulty, play time, object list (read-only), on the Doom 3 code",
   "license": "MIT",
   "exports": {

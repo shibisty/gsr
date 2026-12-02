@@ -33,7 +33,9 @@ export const doom3: SaveGame = {
   i18n: { messages: MESSAGES, en: { savesPath: 'game folder\\base\\savegames\\*.save (RoE — d3xp\\savegames)' } },
 };
 
-export { openDoom3, openDoom3Bfg, type D3Game } from './document';
+export { openDoom3, openDoom3Bfg, type D3Game, type Idtech4Extra } from './document';
+export * from './entities';
+export * from './maps';
 export * from './save';
 export * from './bfg';
 export { D3_WEAPONS, MESSAGES as DOOM3_MESSAGES, Q4_WEAPONS } from './messages';

@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/all",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "gsr: all supported games in one list (createRegistry(allGames))",
   "keywords": [
     "gsr",
@@ -59,8 +59,8 @@
     "@gsrjs/quake2": "^0.1.3",
     "@gsrjs/rtcw": "^0.1.3",
     "@gsrjs/realrtcw": "^0.1.3",
-    "@gsrjs/doom3": "^0.1.3",
-    "@gsrjs/doom3-bfg": "^0.1.3",
+    "@gsrjs/doom3": "^0.1.4",
+    "@gsrjs/doom3-bfg": "^0.1.4",
     "@gsrjs/quake4": "^0.1.3"
   },
   "devDependencies": {

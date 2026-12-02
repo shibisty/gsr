@@ -1,6 +1,6 @@
 # @gsrjs/doom3
 
-Doom 3 and Resurrection of Evil saves (`.save`, id Tech 4): game name, save version, map, build number, the player data carried between maps (armor, ammo, weapon bits from def/player.def, items, PDAs, videos, e-mails), the object list by class; the `.txt` description next to the save gives the save and map names. The level state after it is a stream of objects without sizes, so the save is read-only. DOOM 3: BFG Edition and Quake 4 use this code.
+Doom 3 and Resurrection of Evil saves (`.save`, id Tech 4): game name, save version, map, build number, the player data carried between maps (armor, ammo, weapon bits from def/player.def, items, PDAs, videos, e-mails), the object list by class; the `.txt` description next to the save gives the save and map names. Level entities (player, monsters, people, items, doors, places, exits) with their current position, view direction, health and hidden flag are found in the object stream by their spawnArgs (`d3Entities`, `bfgEntities`); built-in level plans of all Doom 3, Resurrection of Evil and The Lost Mission maps (`d3Maps`, `data/doom3-maps.gsvpack`, built by `tools/doom3-pack/maps.py` from DOOM 3: BFG Edition) give floors by height and walls. The object stream has no sizes, so the save is read-only. DOOM 3: BFG Edition and Quake 4 use this code.
 
 Part of [gsr — Game Save Reader](https://github.com/shibisty/gsr): see the [repository README](https://github.com/shibisty/gsr#readme) and [docs/ARCHITECTURE.md](https://github.com/shibisty/gsr/blob/main/docs/ARCHITECTURE.md).
 

@@ -2,6 +2,7 @@
 import { registerMessages, simpleTable, tr, type EntityTable, type InfoRow, type ListBlock, type SaveDocument, type SaveInput, type SnapshotEntity } from '@gsrjs/core';
 import { parseBfgSave, parseIni, type BfgSave } from './bfg';
 import { dget, parseD3Description, parseD3Save, type D3Dict } from './save';
+import { bfgEntities, d3Entities, type D3Entity } from './entities';
 import { D3_WEAPONS, MESSAGES, Q4_WEAPONS } from './messages';
 
 registerMessages(MESSAGES);
@@ -48,6 +49,18 @@ function playerParts(p: D3Dict | undefined, weapons: readonly string[]): { summa
 
 export type D3Game = 'doom3' | 'quake4';
 
+/** doc.extra.idtech4: игра, карта, набор планов (doom3 — встроенный; у Quake 4 нет) и сущности уровня (лениво). */
+export interface Idtech4Extra {
+  game: string;
+  map: string;
+  plans: 'doom3' | null;
+  entities(): D3Entity[];
+}
+function idtech4Extra(game: string, map: string, plans: 'doom3' | null, scan: () => D3Entity[]): Idtech4Extra {
+  let cache: D3Entity[] | undefined;
+  return { game, map, plans, entities: () => (cache ??= (() => { try { return scan(); } catch { return []; } })()) };
+}
+
 export function openDoom3(input: SaveInput, game: D3Game): SaveDocument {
   const s = parseD3Save(input.bytes, game === 'doom3' ? 32 : undefined);
   const isQ4 = /quake ?4/i.test(s.game);
@@ -73,7 +86,7 @@ export function openDoom3(input: SaveInput, game: D3Game): SaveDocument {
     highlights: [{ label: tr('d3.armor'), value: String(pl.armor), accent: 'primary' }, { label: tr('d3.objects', { n: s.objects.length }), value: String(s.objects.length) }],
     metrics: { hours: 0, values: { armor: pl.armor, objects: s.objects.length } },
     diagnostics: [{ label: tr('d3.build'), value: `${s.build}, ${s.players.length} × idDict`, ok: true }],
-    extra: { idtech4: { game: s.game, map: s.map } },
+    extra: { idtech4: idtech4Extra(s.game, s.map, game === 'doom3' ? 'doom3' : null, () => d3Entities(input.bytes, s.end)) },
     async snapshot() {
       const entities: SnapshotEntity[] = [{ id: 'header', type: 'header', props: { game: s.game, version: s.version, map: s.map, build: s.build, objects: s.objects.length } }];
       if (s.players[0]) entities.push({ id: 'player', type: 'persistentPlayerInfo', props: Object.fromEntries(s.players[0].pairs) });
@@ -121,7 +134,7 @@ export function openDoom3Bfg(input: SaveInput, game = 'doom3-bfg'): SaveDocument
     ],
     metrics: { hours: d.playTime ? Number(d.playTime) / 3600000 : 0, values: { objects: s?.objects.length ?? 0 } },
     diagnostics: s ? [{ label: tr('d3.build'), value: `${s.build}, ${s.state ? `${s.state.length} B` : '—'}`, ok: !!s.state }] : [],
-    extra: { idtech4: { game: s?.game ?? 'DOOM 3: BFG Edition', map: d.mapName ?? s?.map ?? '' } },
+    extra: { idtech4: idtech4Extra(s?.game ?? 'DOOM 3: BFG Edition', d.mapName ?? s?.map ?? '', 'doom3', () => (s?.state && stringsF ? bfgEntities(s.state, stringsF.bytes) : [])) },
     async snapshot() {
       return { game, entities: [{ id: 'details', type: 'game.details', props: d }, ...(s ? [{ id: 'header', type: 'header', props: { map: s.map, build: s.build, objects: s.objects.length } }] : [])] };
     },

@@ -2,6 +2,7 @@
 //   gamedata.save — 4 байта контрольной суммы (MD5_BlockChecksum, старший байт первым), затем
 //     имя игры, карта (int длина + текст), consoleUsed (байт), serverInfo (idDict),
 //     затем состояние игры, сжатое raw deflate блоками по 128 КБ; последние 4 байта каждого блока — его контрольная сумма;
+//     числа состояния — big-endian (idSaveGame::WriteInt → idFile::WriteBig), строки — смещения в gamedata.strings;
 //   gamedata.strings — 4 байта контрольной суммы, затем таблица строк (int длина + текст): строки состояния
 //     записаны смещениями в эту таблицу;
 //   game.details — текст INI (карта, место, сложность, время игры, версия).
@@ -72,10 +73,11 @@ export function parseBfgSave(bytes: Uint8Array, strings?: Uint8Array): BfgSave {
   const objects: (string | number)[] = [];
   try {
     state = inflateRaw(unblock(bytes.subarray(4 + r.p)));
-    const s = new Reader(state);
-    build = s.i32();
-    const count = s.i32();
-    if (count > 0 && count < 100000) for (let i = 0; i < count; i++) objects.push(bfgString(strings, s.i32()));
+    // состояние пишется idFile::WriteBig — числа big-endian
+    const dv = new DataView(state.buffer, state.byteOffset, state.byteLength);
+    build = dv.getInt32(0, false);
+    const count = dv.getInt32(4, false);
+    if (count > 0 && count < 100000 && 8 + count * 4 <= state.length) for (let i = 0; i < count; i++) objects.push(bfgString(strings, dv.getInt32(8 + i * 4, false)));
   } catch { /* поток не распаковался — остаётся заголовок */ }
   return { game, map, consoleUsed, serverInfo, state, build, objects };
 }
