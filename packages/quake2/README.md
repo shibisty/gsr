@@ -2,6 +2,8 @@
 
 Quake II 3.20 saves — the slot folder `baseq2/save/<slot>/`: `game.ssv` (the player's persistent data: health, inventory of all 42 items, ammo limits, weapon, name; help computer messages), `server.ssv` (comment, map command, skill and other latched settings), `<map>.sav` (level counters — kills, secrets, goals, time — and every entity with its strings). Structures follow the 32-bit gamex86.dll (offsets computed from g_local.h for MSVC x86). Open any slot file and pass the others as companions. Editing: inventory and limits in game.ssv, current health in the map file, skill in server.ssv.
 
+**Map.** Open `game.ssv` with the other slot files as `companions`: the current map is the one in `server.ssv` (mapcmd), every `<map>.sav` of the slot is a visited map. `doc.extra.quakeMap` holds the objects of each map (player, monsters alive or dead, items, supplies, keys, doors, exits placed at their triggers) and `plans()`, the built-in level plans (`data/quake2-maps.gsvpack`: 72 maps of the base game, The Reckoning and Ground Zero; shared format with `@gsrjs/quake`). Edits: *remove* sets `edict_t.inuse = 0` (the record stays, the game skips it; a living monster counts as killed), *pick up* moves the item into the player (Touch_Item runs on the first frame), the player position is written to the map file and to the client's pmove origin in `game.ssv`. Every changed slot file is returned — the opened one by `build()`, the others by `edit.outputs()` under their own names.
+
 Part of [gsr — Game Save Reader](https://github.com/shibisty/gsr): see the [repository README](https://github.com/shibisty/gsr#readme) and [docs/ARCHITECTURE.md](https://github.com/shibisty/gsr/blob/main/docs/ARCHITECTURE.md).
 
 ```sh
@@ -47,10 +49,10 @@ gsr (Game Save Reader) is a TypeScript library for reading, editing and writing 
 | [`@gsrjs/amnesia-tdd`](https://www.npmjs.com/package/@gsrjs/amnesia-tdd) | Amnesia: The Dark Descent saves (.sav): player, inventory, journal, global and map variables, visited maps and their objects, editing |
 | [`@gsrjs/amnesia-amfp`](https://www.npmjs.com/package/@gsrjs/amnesia-amfp) | Amnesia: A Machine for Pigs saves (.sav), on the Amnesia: The Dark Descent code |
 | [`@gsrjs/wolf3d`](https://www.npmjs.com/package/@gsrjs/wolf3d) | Wolfenstein 3D saves (SAVEGAM?.WL6, DOS): floor, score, lives, health, ammo, keys, kill/secret/treasure counts, actors, items, doors, editing with checksum |
-| [`@gsrjs/doom`](https://www.npmjs.com/package/@gsrjs/doom) | The Ultimate Doom saves (.dsg, DOS v1.9): map, skill, player, weapons, ammo, keys, things, sector specials, editing |
-| [`@gsrjs/doom2`](https://www.npmjs.com/package/@gsrjs/doom2) | Doom II and Final Doom saves (.dsg, DOS v1.9), on the The Ultimate Doom code |
-| [`@gsrjs/quake`](https://www.npmjs.com/package/@gsrjs/quake) | Quake saves (.sav, text v5): level, skill, kills, secrets, player, items, ammo, runes, QuakeC globals, level entities, editing |
-| [`@gsrjs/quake2`](https://www.npmjs.com/package/@gsrjs/quake2) | Quake II saves (3.20 save slot: game.ssv, server.ssv, <map>.sav): player, inventory, help computer, skill, map counters, entities, editing |
+| [`@gsrjs/doom`](https://www.npmjs.com/package/@gsrjs/doom) | The Ultimate Doom saves (.dsg, DOS v1.9 and Doom Legacy): map, skill, player, weapons, ammo, keys, things, level map from the WADs, editing |
+| [`@gsrjs/doom2`](https://www.npmjs.com/package/@gsrjs/doom2) | Doom II, Final Doom, NRFTL and Master Levels saves (.dsg, DOS v1.9 and Doom Legacy), on the The Ultimate Doom code |
+| [`@gsrjs/quake`](https://www.npmjs.com/package/@gsrjs/quake) | Quake saves (.sav, text v5): level, skill, kills, secrets, player, items, ammo, runes, QuakeC globals, level entities, level maps with objects, editing |
+| [`@gsrjs/quake2`](https://www.npmjs.com/package/@gsrjs/quake2) | Quake II saves (3.20 save slot: game.ssv, server.ssv, <map>.sav): player, inventory, help computer, skill, map counters, entities, level maps with objects, editing |
 | [`@gsrjs/rtcw`](https://www.npmjs.com/package/@gsrjs/rtcw) | Return to Castle Wolfenstein saves (.svg, single player): map, skill, play time, player, weapons, ammo, map entities, editing |
 | [`@gsrjs/realrtcw`](https://www.npmjs.com/package/@gsrjs/realrtcw) | RealRTCW saves (.svg, 64-bit build), on the Return to Castle Wolfenstein code |
 | [`@gsrjs/doom3`](https://www.npmjs.com/package/@gsrjs/doom3) | Doom 3 and Resurrection of Evil saves (.save): map, version, player data carried between maps, object list (read-only) |

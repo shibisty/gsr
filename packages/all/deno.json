@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/all",
-  "version": "0.1.5",
+  "version": "0.1.7",
   "description": "gsr: all supported games in one list (createRegistry(allGames))",
   "license": "MIT",
   "exports": {

@@ -46,8 +46,8 @@ export function hplMapsSource(url: URL): HplMapsSource {
 /** Ключ карты по имени файла из сейва: «maps/main/ch01/02_entrance_hall.map», «level01_02_mine_entrance.dae» → имя без папки и расширения. */
 export const hplMapKey = (file: string): string => file.toLowerCase().replace(/\\/g, '/').replace(/^.*\//, '').replace(/\.(map|dae)$/, '');
 
-/** Точка мира HPL → план. */
-export const hplToPlan = (m: { scale: number }, p: readonly number[]): [number, number, number] => [p[0]! * m.scale, -p[2]! * m.scale, p[1]! * m.scale];
+/** Точка мира HPL → план (zUp — мир с Z вверх, как у Quake). */
+export const hplToPlan = (m: { scale: number }, p: readonly number[], zUp = false): [number, number, number] => (zUp ? [p[0]! * m.scale, p[1]! * m.scale, p[2]! * m.scale] : [p[0]! * m.scale, -p[2]! * m.scale, p[1]! * m.scale]);
 
 /** Слой: высоты пола (0 — пусто, иначе 1…254) и стены (0/1) по клеткам, строка за строкой с севера. */
 export function hplLayer(m: HplMaps, info: HplMapInfo, level: number): { floor: Uint8Array; wall: Uint8Array } | null {
@@ -93,6 +93,8 @@ export interface HplMapObject {
   target?: string;
   /** Ключи полей правки, связанных с объектом (запереть, выключить, подобрать). */
   edits?: { key: string; label: string }[];
+  /** Куда поставить игрока, чтобы перенести его к объекту (мировые координаты; см. HplMapExtra.teleport). */
+  stand?: [number, number, number];
 }
 /** doc.extra.hplMap: что нужно вкладке «Карта». */
 export interface HplMapExtra {
@@ -106,6 +108,10 @@ export interface HplMapExtra {
   others?: Record<string, HplMapObject[]>;
   /** Посещённые карты: ключ → подпись. */
   visited: Record<string, string>;
+  /** Мировые координаты с Z вверх (Quake): план = (x, y, z)·scale. По умолчанию — Y вверх, как в HPL. */
+  zUp?: boolean;
+  /** Поля правки положения игрока (x, y, z): кнопка «перенести игрока сюда» у объектов со stand. */
+  teleport?: [string, string, string];
 }
 
 /** Перенос из матрицы 4×4 по строкам (m[3], m[7], m[11]). */

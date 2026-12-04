@@ -4,7 +4,7 @@
 //   int entityNumber, int entityDefNumber, [Doom 3: int snapshotSequence, int snapshotBits], idDict spawnArgs,
 //   string name, scriptObject (string тип; если не пусто — int размер + данные), int thinkFlags, int dormantStart,
 //   bool cinematic, int cameraTarget, int health, int targets + int × n, entityFlags_s (2 байта: 12/14 битовых bool),
-//   [BFG: int timeGroup, bool noGrab, renderEntity xrayEntity, int xrayEntityHandle, string xraySkin], renderEntity_t:
+//   [BFG и Resurrection of Evil (_D3XP): int timeGroup, bool noGrab, renderEntity xrayEntity, int xrayEntityHandle, string xraySkin], renderEntity_t:
 //   string модель, int entityNum, int bodyId, bounds (6 float), 4 int, vec3 origin, mat3 axis…
 // Doom 3: числа little-endian, строка — int длина + байты.
 // BFG: числа и float — big-endian (idFile::WriteBig), строка — int смещение в gamedata.strings (−1 — пустая).
@@ -76,7 +76,7 @@ function bfgSrc(b: Uint8Array, strings: Uint8Array): Src {
 }
 
 /** Найти все записи сущностей. anchors — места, где начинается строка-ключ «classname». */
-function scan(src: Src, anchors: number[], bfg: boolean): D3Entity[] {
+function scan(src: Src, anchors: number[], bfg: boolean, xp = bfg): D3Entity[] {
   const out: D3Entity[] = [], seen = new Set<number>();
   const pre = bfg ? 8 : 16; // entityNumber … до числа пар словаря
   for (const h of anchors) {
@@ -113,7 +113,7 @@ function scan(src: Src, anchors: number[], bfg: boolean): D3Entity[] {
       if (nt < 0 || nt > 4096) continue;
       q += nt * 4;
       const flags = q; q += 2;
-      if (bfg) {
+      if (xp) {
         q += 4 + 1; // timeGroup, noGrab
         q = skipRenderEntity(src, q, true);
         if (q < 0) continue;
@@ -138,7 +138,7 @@ function scan(src: Src, anchors: number[], bfg: boolean): D3Entity[] {
   return out;
 }
 
-/** BFG renderEntity_t (idSaveGame::WriteRenderEntity): возвращает конец записи или −1. */
+/** renderEntity_t с полями _D3XP (RoE, BFG; idSaveGame::WriteRenderEntity): возвращает конец записи или −1. */
 function skipRenderEntity(src: Src, q: number, bfg: boolean): number {
   const m = src.str(q); if (!m) return -1;
   q = m[1] + 8 + 24 + 16 + 12 + 36;
@@ -163,7 +163,12 @@ function findAll(b: Uint8Array, pat: number[], from = 0): number[] {
 /** Doom 3 / RoE / Quake 4 .save: сущности после заголовка (from — конец списка классов). */
 export function d3Entities(bytes: Uint8Array, from = 0): D3Entity[] {
   const key = [9, 0, 0, 0, ...[...'classname'].map((c) => c.charCodeAt(0))];
-  return scan(plainSrc(bytes), findAll(bytes, key, from), false);
+  const src = plainSrc(bytes), anchors = findAll(bytes, key, from);
+  // Doom 3 и Quake 4 — без полей _D3XP; Resurrection of Evil (d3xp) пишет их, как BFG, но в обычном виде
+  const plain = scan(src, anchors, false);
+  if (plain.length >= anchors.length / 2) return plain;
+  const xp = scan(src, anchors, false, true);
+  return xp.length > plain.length ? xp : plain;
 }
 
 /** DOOM 3 BFG: распакованное состояние игры и gamedata.strings. */

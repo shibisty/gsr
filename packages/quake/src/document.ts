@@ -2,6 +2,8 @@
 import { createEditModel, getLocale, registerMessages, simpleTable, tr, type EditFieldDef, type InfoRow, type ListBlock, type SaveDocument, type SaveInput } from '@gsrjs/core';
 import { commentKills, commentLevel, f6, parseQuakeSave, qget, qnum, qvec, QuakeEditor, type QBlock } from './save';
 import { MESSAGES } from './messages';
+import { quakeMapsFor, type QuakeMapExtra, type QuakeMaps } from './maps';
+import { applyQuakeWorld, quakeObjects } from './world';
 
 registerMessages(MESSAGES);
 
@@ -39,7 +41,7 @@ const fmtTime = (sec: number) => {
   return `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 };
 
-export function openQuake(input: SaveInput, game = 'quake'): SaveDocument {
+export function openQuake(input: SaveInput, game = 'quake', plans?: () => Promise<QuakeMaps | null>): SaveDocument {
   const save = parseQuakeSave(input.bytes);
   const g = save.globals, world = save.edicts[0], pl = save.edicts.find((e) => e.index === 1 && !e.free) ?? save.edicts.find((e) => qget(e, 'classname') === 'player');
   const level = commentLevel(save.comment.text) || qget(world, 'message') || save.map.text;
@@ -100,6 +102,14 @@ export function openQuake(input: SaveInput, game = 'quake'): SaveDocument {
     for (const a of AMMO) fields.push({ key: `pl:${a}`, group: tr('qk.edit.ammo'), label: tr(`qk.${a}`), kind: 'int', value: qnum(pl, a), min: 0, max: 255 });
     for (const i of QUAKE_ITEMS) fields.push({ key: `it:${i.bit}`, group: tr(`qk.kind.${i.kind}`), label: loc(i.name), kind: 'bool', value: has(i.bit) ? 1 : 0 });
   }
+  if (pl) {
+    const o = qvec(pl, 'origin');
+    ['X', 'Y', 'Z'].forEach((a, i) => fields.push({ key: `pos:${i}`, group: tr('qk.edit.pos'), label: a, kind: 'float', value: r2(o[i] ?? 0), min: -16384, max: 16384 }));
+  }
+  const objects = quakeObjects(save);
+  const W = tr('qk.edit.world');
+  if (objects.some((o) => o.kind === 'enemy' && o.active)) fields.push({ key: 'rmall:monsters', group: W, label: tr('qk.map.rmall'), kind: 'bool', value: 0 });
+  for (const o of objects) for (const e of o.edits ?? []) fields.push({ key: e.key, group: tr(`qk.edit.kind.${o.kind}`), label: `${o.label} #${o.id.slice(1)} — ${e.label}`, kind: 'bool', value: 0 });
   fields.push({ key: 'skill', group: tr('qk.edit.game'), label: tr('qk.skill'), kind: 'int', value: skill, options: [0, 1, 2, 3].map((v) => ({ value: v, label: tr(`qk.skill.${v}`) })) });
   for (let r = 0; r < RUNES; r++) fields.push({ key: `rune:${r}`, group: tr('qk.edit.game'), label: tr('qk.rune', { n: r + 1 }), kind: 'bool', value: sflags & (1 << r) ? 1 : 0 });
 
@@ -107,6 +117,7 @@ export function openQuake(input: SaveInput, game = 'quake'): SaveDocument {
     fields, original: input.bytes, fileName: input.name.replace(/(\.\w+)?$/, (m) => `_edited${m || '.sav'}`),
     build: async (values, changed) => {
       const ed = new QuakeEditor(save);
+      applyQuakeWorld(save, ed, values, changed, pl);
       let it = items, itemsChanged = false, sf = sflags, sfChanged = false;
       for (const k of changed) {
         const v = Number(values[k]);
@@ -152,7 +163,14 @@ export function openQuake(input: SaveInput, game = 'quake'): SaveDocument {
     character: { attributes: [], values: [{ key: 'health', label: tr('qk.health'), value: r2(health), min: 0, max: 250, group: tr('qk.values') }, { key: 'armor', label: tr('qk.armor'), value: r2(armor), min: 0, max: 200, group: tr('qk.values') }], rankLists: [] },
     diagnostics: [{ label: tr('qk.diag.blocks'), value: tr('qk.diag.blocks.v', { g: g.pairs.length, e: save.edicts.length, live: live.length }), ok: !!pl }],
     edit,
-    extra: { quake: { map: save.map.text, level } },
+    extra: {
+      quake: { map: save.map.text, level },
+      quakeMap: {
+        game, map: save.map.text.toLowerCase(), zUp: true, objects,
+        plans: async () => quakeMapsFor(plans ? await plans() : null, save.map.text, qget(world, 'message') ?? ''),
+        visited: { [save.map.text.toLowerCase()]: level }, teleport: pl ? ['pos:0', 'pos:1', 'pos:2'] : undefined,
+      } satisfies QuakeMapExtra,
+    },
     async snapshot() {
       return {
         game,

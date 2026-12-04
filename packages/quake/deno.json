@@ -1,7 +1,7 @@
 {
   "name": "@gsrjs/quake",
-  "version": "0.1.3",
-  "description": "gsr: Quake saves (.sav, text v5): level, skill, kills, secrets, player, items, ammo, runes, QuakeC globals, level entities, editing",
+  "version": "0.1.4",
+  "description": "gsr: Quake saves (.sav, text v5): level, skill, kills, secrets, player, items, ammo, runes, QuakeC globals, level entities, level maps with objects, editing",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts"
@@ -9,6 +9,7 @@
   "publish": {
     "include": [
       "src",
+      "data",
       "README.md",
       "LICENSE"
     ]

@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/doom3",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "gsr: Doom 3 and Resurrection of Evil saves (.save): map, version, player data carried between maps, object list (read-only)",
   "license": "MIT",
   "exports": {

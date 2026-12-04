@@ -1,6 +1,6 @@
 {
   "name": "@gsrjs/all",
-  "version": "0.1.5",
+  "version": "0.1.7",
   "description": "gsr: all supported games in one list (createRegistry(allGames))",
   "keywords": [
     "gsr",
@@ -53,13 +53,13 @@
     "@gsrjs/amnesia-tdd": "^0.1.4",
     "@gsrjs/amnesia-amfp": "^0.1.4",
     "@gsrjs/wolf3d": "^0.1.3",
-    "@gsrjs/doom": "^0.1.3",
-    "@gsrjs/doom2": "^0.1.3",
-    "@gsrjs/quake": "^0.1.3",
-    "@gsrjs/quake2": "^0.1.3",
+    "@gsrjs/doom": "^0.1.4",
+    "@gsrjs/doom2": "^0.1.4",
+    "@gsrjs/quake": "^0.1.4",
+    "@gsrjs/quake2": "^0.1.4",
     "@gsrjs/rtcw": "^0.1.3",
     "@gsrjs/realrtcw": "^0.1.3",
-    "@gsrjs/doom3": "^0.1.5",
+    "@gsrjs/doom3": "^0.1.6",
     "@gsrjs/doom3-bfg": "^0.1.5",
     "@gsrjs/quake4": "^0.1.3"
   },

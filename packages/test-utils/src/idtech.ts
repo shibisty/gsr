@@ -3,7 +3,7 @@
 const f = (n: number) => n.toFixed(6);
 
 /** Quake .sav v5 (Host_Savegame_f): заголовок, глобальные переменные, edict. */
-export function quakeSaveText(o: { health?: number; items?: number; skill?: number } = {}): string {
+export function quakeSaveText(o: { health?: number; items?: number; skill?: number; world?: boolean } = {}): string {
   const comment = 'the Slipgate Complex'.padEnd(22, ' ') + 'kills:  3/ 15';
   const out = ['5', comment.padEnd(39, ' ').replace(/ /g, '_')];
   const parms = [4096 + 1 + 256, 100, 0, 25, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -21,12 +21,19 @@ export function quakeSaveText(o: { health?: number; items?: number; skill?: numb
   out.push('{', '}');
   out.push(...block([['origin', '544.000000 -96.000000 64.000000'], ['classname', 'monster_army'], ['health', f(30)], ['model', 'progs/soldier.mdl'], ['think', 'army_stand1'], ['enemy', '0']]));
   out.push(...block([['origin', '0.000000 0.000000 0.000000'], ['classname', 'func_door'], ['targetname', 't1'], ['model', '*3']]));
+  if (o.world) {
+    // 5: ключ, 6–7: запертая дверь из двух створок (owner 6), 8: переход
+    out.push(...block([['origin', '100.000000 200.000000 24.031250'], ['absmin', '83.000000 183.000000 -0.968750'], ['absmax', '117.000000 217.000000 56.031250'], ['classname', 'item_key2'], ['mins', '-16.000000 -16.000000 -24.000000'], ['items', f(262144)], ['target', 't9']]));
+    out.push(...block([['absmin', '-1.000000 -1.000000 -1.000000'], ['absmax', '65.000000 9.000000 113.000000'], ['classname', 'door'], ['model', '*4'], ['items', f(262144)], ['owner', '6']]));
+    out.push(...block([['absmin', '63.000000 -1.000000 -1.000000'], ['absmax', '129.000000 9.000000 113.000000'], ['classname', 'door'], ['model', '*5'], ['items', f(262144)], ['owner', '6']]));
+    out.push(...block([['absmin', '-1.000000 -1.000000 -1.000000'], ['absmax', '33.000000 33.000000 65.000000'], ['classname', 'trigger_changelevel'], ['map', 'e1m2']]));
+  }
   return out.join('\n') + '\n';
 }
 export const quakeSave = (o?: Parameters<typeof quakeSaveText>[0]): Uint8Array => new TextEncoder().encode(quakeSaveText(o));
 
 /** Doom .dsg v1.9 (G_DoSaveGame, p_saveg.c): упакованные структуры DOS-версии. */
-export function doomSave(o: { episode?: number; map?: number; health?: number; mobjs?: { type: number; health: number; flags: number; player?: number; x?: number }[]; ssg?: boolean } = {}): Uint8Array {
+export function doomSave(o: { episode?: number; map?: number; health?: number; mobjs?: { type: number; health: number; flags: number; player?: number; x?: number; y?: number }[]; ssg?: boolean; world?: Uint8Array } = {}): Uint8Array {
   const b: number[] = [];
   const str = (s: string, n: number) => { for (let i = 0; i < n; i++) b.push(i < s.length ? s.charCodeAt(i) : 0); };
   const pad = () => { while (b.length & 3) b.push(0); };
@@ -47,7 +54,8 @@ export function doomSave(o: { episode?: number; map?: number; health?: number; m
   pl[11 + 1] = 1; // berserk
   for (const v of pl) i32(v);
   // мир: сектора и линии (короткие числа, много нулей и единиц)
-  for (let i = 0; i < 400; i++) i16([0, 1, 128, -64, 160, 0, 7, 1, 0, 3][i % 10]!);
+  if (o.world) for (const x of o.world) b.push(x);
+  else for (let i = 0; i < 400; i++) i16([0, 1, 128, -64, 160, 0, 7, 1, 0, 3][i % 10]!);
   const mobjs = o.mobjs ?? [
     { type: 0, health: o.health ?? 87, flags: 0x2 | 0x4 | 0x400, player: 1, x: 1056 },
     { type: 11, health: 60, flags: 0x400000 | 0x4 | 0x2, x: 1200 },
@@ -60,7 +68,7 @@ export function doomSave(o: { episode?: number; map?: number; health?: number; m
     const s = b.length;
     for (let i = 0; i < 154; i++) b.push(0);
     const put = (off: number, v: number) => { b[s + off] = v & 255; b[s + off + 1] = (v >> 8) & 255; b[s + off + 2] = (v >> 16) & 255; b[s + off + 3] = (v >>> 24) & 255; };
-    put(12, (m.x ?? 0) * 65536); put(16, -3200 * 65536); put(20, 0); put(32, 0x40000000);
+    put(12, (m.x ?? 0) * 65536); put(16, (m.y ?? -3200) * 65536); put(20, 0); put(32, 0x40000000);
     put(36, 3); put(88, m.type); put(100, 149); put(104, m.flags); put(108, m.health); put(132, m.player ?? 0);
     b[s + 146] = m.type === 0 ? 1 : 9;
   }
@@ -150,6 +158,8 @@ export function quake2Slot(): { server: Uint8Array; game: Uint8Array; level: Uin
     const idx = new Uint8Array(4); new DataView(idx.buffer).setInt32(0, e.index, true); chunks.push(idx);
     const ed = new Uint8Array(892), edv = new DataView(ed.buffer);
     edv.setFloat32(4, 100 + e.index, true); edv.setInt32(88, 1, true); edv.setInt32(480, e.health, true); edv.setInt32(484, 100, true);
+    const mins = e.strings.classname === 'player' || e.strings.classname?.startsWith('monster_') ? [-16, -16, -24] : e.strings.classname === 'item_health' ? [-15, -15, -15] : [0, 0, 0];
+    mins.forEach((v, i) => { edv.setFloat32(188 + i * 4, v, true); edv.setFloat32(212 + i * 4, (i ? 0 : 100 + e.index) + v - 1, true); });
     const tail: number[] = [];
     for (const [name, off] of order) { const s = e.strings[name]; if (s) { edv.setInt32(off, s.length + 1, true); for (const c of s) tail.push(c.charCodeAt(0)); tail.push(0); } }
     chunks.push(ed, Uint8Array.from(tail));
@@ -223,5 +233,37 @@ export function doom3Save(o: { game?: string; clients?: number; player?: [string
   const objs = ['idWorldspawn', 'idPlayer', 'idAI', 'idAI', 'idDoor', 'idLight', 'idThread'];
   i32(objs.length); for (const s of objs) ls(s);
   for (let i = 0; i < 64; i++) b.push(i * 7 & 255);
+  return Uint8Array.from(b);
+}
+
+/**
+ * Doom Legacy 1.32 (.dsg «version 132»): заголовок, сетевые переменные, игрок, мир-отличия, объекты-отличия.
+ * things — объекты со ссылкой на вещь карты (spawn) и, если нужно, своими полями; первым идёт игрок.
+ */
+export function legacyDoomSave(o: { episode: number; map: number; skill?: number; player: { x: number; y: number; health: number }; spawns: number[]; seen?: number[] }): Uint8Array {
+  const b: number[] = [];
+  const str = (s: string, n: number) => { for (let i = 0; i < n; i++) b.push(i < s.length ? s.charCodeAt(i) : 0); };
+  const u16 = (v: number) => b.push(v & 255, (v >> 8) & 255);
+  const i32 = (v: number) => b.push(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255);
+  str('LEGACY TEST', 24); str('version 132', 16);
+  for (const [id, v] of [[0x3266, '32'], [0x34c3, 'Coop'], [0x2b96, 'Yes']] as const) { u16(id); for (const c of v) b.push(c.charCodeAt(0)); b.push(0); }
+  b.push(o.skill ?? 2, o.episode, o.map); i32(1); i32(35 * 60); b.push(9);
+  // игрок: 6 байт, i32, броня 50, тип 1, оружие 2, ожидаемое 10, 67 нулей
+  for (let i = 0; i < 6; i++) b.push(0);
+  i32(0x00290000); u16(50); u16(1); b.push(2, 10);
+  for (let i = 0; i < 67; i++) b.push(0);
+  str('014576328', 9);
+  for (const [a, m] of [[50, 200], [8, 50], [0, 300], [2, 50]]) { u16(a!); u16(m!); }
+  for (let i = 0; i < 9; i++) b.push(0);
+  for (const st of [19, 0]) { u16(st); i32(st ? 1 : 0); i32(0x10000); i32(0x200000); }
+  u16(0x7 | 0x800); // кулак, пистолет, дробовик
+  u16(0xffff); // секторы без изменений
+  for (const l of o.seen ?? []) { u16(l); b.push(1); u16(0x101); }
+  u16(0xffff);
+  let ptr = 0x01a5c000;
+  for (const sp of o.spawns) { b.push(0); i32(0x4001); i32(ptr += 252); u16(sp); i32(1); }
+  // игрок: TYPE, POS, HEALTH, EFLAGS, PLAYER
+  b.push(0); i32(0xc106); i32(ptr += 252); i32(0); i32(o.player.x * 65536); i32(o.player.y * 65536); i32(0x40000000); i32(o.player.health); i32(1); b.push(0);
+  b.push(13); i32(-1); for (let i = 0; i < 26; i++) b.push(0); b.push(0x1d);
   return Uint8Array.from(b);
 }

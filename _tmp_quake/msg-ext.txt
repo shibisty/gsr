@@ -1,0 +1,9 @@
+0.35.0: карты уровней и правка объектов Quake, Quake II, Doom, Doom II, Doom 3 RoE
+
+- вкладка «Карта» для Quake / Quake II общая с Penumbra / Amnesia (doc.extra.quakeMap, Z вверх), «Перенести игрока сюда»
+- новая вкладка doommap.ts: векторный план карты Doom как автокарта (открытые линии ярче), объекты, правка
+- слот Quake II: главный файл — game.ssv; после сборки соседние файлы заменяются по имени
+- редактор: раздел флажков — «Флажки и действия» (кроме Fallout, где это задания)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013ErSvywkT4M7Hv6LVz23Ld

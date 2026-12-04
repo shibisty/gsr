@@ -2,6 +2,19 @@
 import type { Messages } from '@gsrjs/core';
 
 export const MESSAGES: Messages = {
+  'qk.edit.pos': { ru: 'Положение игрока', en: 'Player position' },
+  'qk.edit.world': { ru: 'Уровень', en: 'Level' },
+  'qk.edit.kind.enemy': { ru: 'Монстры', en: 'Monsters' },
+  'qk.edit.kind.item': { ru: 'Предметы на уровне', en: 'Items on the level' },
+  'qk.edit.kind.supply': { ru: 'Припасы на уровне', en: 'Supplies on the level' },
+  'qk.edit.kind.key': { ru: 'Ключи на уровне', en: 'Keys on the level' },
+  'qk.edit.kind.door': { ru: 'Двери', en: 'Doors' },
+  'qk.map.remove': { ru: 'убрать с уровня', en: 'remove from the level' },
+  'qk.map.pull': { ru: 'подобрать (перенести к игроку)', en: 'pick up (move to the player)' },
+  'qk.map.unlock': { ru: 'отпереть', en: 'unlock' },
+  'qk.map.rmall': { ru: 'Убрать всех живых монстров', en: 'Remove all living monsters' },
+  'qk.map.silverKey': { ru: 'серебряный ключ', en: 'silver key' },
+  'qk.map.goldKey': { ru: 'золотой ключ', en: 'gold key' },
   'qk.level': { ru: 'Уровень', en: 'Level' },
   'qk.map': { ru: 'Карта', en: 'Map' },
   'qk.skill': { ru: 'Сложность', en: 'Skill' },

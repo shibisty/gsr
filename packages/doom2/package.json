@@ -1,7 +1,7 @@
 {
   "name": "@gsrjs/doom2",
-  "version": "0.1.3",
-  "description": "gsr: Doom II and Final Doom saves (.dsg, DOS v1.9), on the The Ultimate Doom code",
+  "version": "0.1.4",
+  "description": "gsr: Doom II, Final Doom, NRFTL and Master Levels saves (.dsg, DOS v1.9 and Doom Legacy), on the The Ultimate Doom code",
   "keywords": [
     "gsr",
     "game",
@@ -44,7 +44,7 @@
   },
   "dependencies": {
     "@gsrjs/core": "^0.1.3",
-    "@gsrjs/doom": "^0.1.3"
+    "@gsrjs/doom": "^0.1.4"
   },
   "devDependencies": {
     "@gsrjs/test-utils": "^0.1.3"

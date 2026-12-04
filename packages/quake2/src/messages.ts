@@ -2,6 +2,15 @@
 import type { Messages } from '@gsrjs/core';
 
 export const MESSAGES: Messages = {
+  'q2.edit.pos': { ru: 'Положение игрока', en: 'Player position' },
+  'q2.edit.world': { ru: 'Карта', en: 'Map' },
+  'q2.edit.kind.enemy': { ru: 'Монстры', en: 'Monsters' },
+  'q2.edit.kind.item': { ru: 'Предметы на карте', en: 'Items on the map' },
+  'q2.edit.kind.supply': { ru: 'Припасы на карте', en: 'Supplies on the map' },
+  'q2.edit.kind.key': { ru: 'Ключи на карте', en: 'Keys on the map' },
+  'q2.map.remove': { ru: 'убрать с карты', en: 'remove from the map' },
+  'q2.map.pull': { ru: 'подобрать (перенести к игроку)', en: 'pick up (move to the player)' },
+  'q2.map.rmall': { ru: 'Убрать всех живых монстров', en: 'Remove all living monsters' },
   'q2.notQ2': { ru: 'Это не файл сейва Quake II (server.ssv, game.ssv или <карта>.sav)', en: 'Not a Quake II save file (server.ssv, game.ssv or <map>.sav)' },
   'q2.comment': { ru: 'Сохранение', en: 'Save' },
   'q2.map': { ru: 'Карта', en: 'Map' },
@@ -47,7 +56,8 @@ export const MESSAGES: Messages = {
   'q2.ents.col.pos': { ru: 'Позиция', en: 'Position' },
   'q2.edit.player': { ru: 'Игрок', en: 'Player' },
   'q2.edit.game': { ru: 'Игра', en: 'Game' },
-  'q2.edit.note': { ru: 'Здоровье на текущей карте хранится в файле карты (<карта>.sav): в game.ssv — то, с которым игрок перейдёт на следующую.', en: 'The health on the current map lives in the map file (<map>.sav): game.ssv holds the health carried to the next map.' },
+  'q2.edit.note': { ru: 'Здоровье на текущей карте хранится в файле карты (<карта>.sav): в game.ssv — то, с которым игрок перейдёт на следующую. Правки соседних файлов слота сохраняются рядом под теми же именами — положите их в папку слота вместе.', en: 'The health on the current map lives in the map file (<map>.sav): game.ssv holds the health carried to the next map. Changes to the other slot files are saved next to it under the same names — put them into the slot folder together.' },
+  'q2.need.move': { ru: 'Перенос игрока меняет и game.ssv (положение клиента) — откройте файлы слота вместе.', en: 'Moving the player also changes game.ssv (the client position) — open the slot files together.' },
   'q2.need.game': { ru: 'Инвентарь лежит в game.ssv той же папки слота — добавьте его, чтобы увидеть предметы.', en: 'The inventory lives in game.ssv of the same slot folder — add it to see the items.' },
   'q2.need.level': { ru: 'Объекты и счётчики карты лежат в <карта>.sav той же папки слота.', en: 'Map entities and counters live in <map>.sav of the same slot folder.' },
   'q2.diag.game': { ru: 'сборка {date}, клиентов {n}', en: 'build {date}, {n} clients' },

@@ -1,6 +1,8 @@
 # @gsrjs/quake
 
-Quake saves (`.sav`, the text format of Host_Savegame_f, version 5): level name and map, skill, level time, kills and secrets, runes, the player (health, armor and absorption, current weapon, weapons, ammo, keys, power-ups, position), spawn parameters, QuakeC globals and every edict with all its fields. Editing changes only the values in the text and adds missing fields: health, armor, ammo, item flags, skill, runes.
+Quake saves (`.sav`, the text format of Host_Savegame_f, version 5): level name and map, skill, level time, kills and secrets, runes, the player (health, armor and absorption, current weapon, weapons, ammo, keys, power-ups, position), spawn parameters, QuakeC globals and every edict with all its fields. Editing changes only the values in the text and adds missing fields: health, armor, ammo, item flags, skill, runes, the player position.
+
+**Level map.** `doc.extra.quakeMap` holds the objects of the level — the player with view direction, monsters (alive or dead), items, supplies, keys, doors (key-locked ones marked), exits with their target map, teleports — and `plans()`, the built-in level plans (`data/quake-maps.gsvpack`: 79 maps of id1, Scourge of Armagon, Dissolution of Eternity and Dimension of the Past, height cuts with walls, built by `tools/quake-pack/maps.py` from the game BSPs; maps sharing a name such as `start` are told apart by the worldspawn message). Object edits leave the work to the game: *remove* writes an empty edict block (the engine loads it as a free edict; a living monster counts as killed), *pick up* moves the item into the player so its touch runs on the first frame (ammo limits, messages and targets as in normal play), *unlock* clears the key requirement of a door and its linked halves, and the player can be moved to any item or teleport destination.
 
 Part of [gsr — Game Save Reader](https://github.com/shibisty/gsr): see the [repository README](https://github.com/shibisty/gsr#readme) and [docs/ARCHITECTURE.md](https://github.com/shibisty/gsr/blob/main/docs/ARCHITECTURE.md).
 
@@ -47,10 +49,10 @@ gsr (Game Save Reader) is a TypeScript library for reading, editing and writing 
 | [`@gsrjs/amnesia-tdd`](https://www.npmjs.com/package/@gsrjs/amnesia-tdd) | Amnesia: The Dark Descent saves (.sav): player, inventory, journal, global and map variables, visited maps and their objects, editing |
 | [`@gsrjs/amnesia-amfp`](https://www.npmjs.com/package/@gsrjs/amnesia-amfp) | Amnesia: A Machine for Pigs saves (.sav), on the Amnesia: The Dark Descent code |
 | [`@gsrjs/wolf3d`](https://www.npmjs.com/package/@gsrjs/wolf3d) | Wolfenstein 3D saves (SAVEGAM?.WL6, DOS): floor, score, lives, health, ammo, keys, kill/secret/treasure counts, actors, items, doors, editing with checksum |
-| [`@gsrjs/doom`](https://www.npmjs.com/package/@gsrjs/doom) | The Ultimate Doom saves (.dsg, DOS v1.9): map, skill, player, weapons, ammo, keys, things, sector specials, editing |
-| [`@gsrjs/doom2`](https://www.npmjs.com/package/@gsrjs/doom2) | Doom II and Final Doom saves (.dsg, DOS v1.9), on the The Ultimate Doom code |
-| [`@gsrjs/quake`](https://www.npmjs.com/package/@gsrjs/quake) | Quake saves (.sav, text v5): level, skill, kills, secrets, player, items, ammo, runes, QuakeC globals, level entities, editing |
-| [`@gsrjs/quake2`](https://www.npmjs.com/package/@gsrjs/quake2) | Quake II saves (3.20 save slot: game.ssv, server.ssv, <map>.sav): player, inventory, help computer, skill, map counters, entities, editing |
+| [`@gsrjs/doom`](https://www.npmjs.com/package/@gsrjs/doom) | The Ultimate Doom saves (.dsg, DOS v1.9 and Doom Legacy): map, skill, player, weapons, ammo, keys, things, level map from the WADs, editing |
+| [`@gsrjs/doom2`](https://www.npmjs.com/package/@gsrjs/doom2) | Doom II, Final Doom, NRFTL and Master Levels saves (.dsg, DOS v1.9 and Doom Legacy), on the The Ultimate Doom code |
+| [`@gsrjs/quake`](https://www.npmjs.com/package/@gsrjs/quake) | Quake saves (.sav, text v5): level, skill, kills, secrets, player, items, ammo, runes, QuakeC globals, level entities, level maps with objects, editing |
+| [`@gsrjs/quake2`](https://www.npmjs.com/package/@gsrjs/quake2) | Quake II saves (3.20 save slot: game.ssv, server.ssv, <map>.sav): player, inventory, help computer, skill, map counters, entities, level maps with objects, editing |
 | [`@gsrjs/rtcw`](https://www.npmjs.com/package/@gsrjs/rtcw) | Return to Castle Wolfenstein saves (.svg, single player): map, skill, play time, player, weapons, ammo, map entities, editing |
 | [`@gsrjs/realrtcw`](https://www.npmjs.com/package/@gsrjs/realrtcw) | RealRTCW saves (.svg, 64-bit build), on the Return to Castle Wolfenstein code |
 | [`@gsrjs/doom3`](https://www.npmjs.com/package/@gsrjs/doom3) | Doom 3 and Resurrection of Evil saves (.save): map, version, player data carried between maps, object list (read-only) |

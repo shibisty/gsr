@@ -1,6 +1,10 @@
 // Документ сейва Doom: игрок (player_t), объекты уровня (mobj_t), механизмы секторов, правка игрока.
 import { createEditModel, getLocale, registerMessages, simpleTable, tr, type EditFieldDef, type InfoRow, type ListBlock, type SaveDocument, type SaveInput, type SnapshotEntity } from '@gsrjs/core';
-import { DoomEditor, M, P, parseDoomSave, SPECIAL_NAMES, type DoomMobj, type DoomSave } from './save';
+import { DoomEditor, doomWorldOffsets, M, P, parseDoomSave, rebuildDoomThinkers, SPECIAL_NAMES, type DoomMobj, type DoomSave } from './save';
+import type { DoomMapsPack } from './maps';
+import { doomKind, doomLineObjects, doomMapByWorld, doomTypeName, KEY_DOORS, kitTitle, ML_MAPPED, type DoomMapExtra, type DoomMapObject } from './world';
+import { legacySniff } from './legacy';
+import { openLegacyDoom } from './legacydoc';
 import { DOOM1_MAPS, DOOM2_MAPS, MOBJ_TYPES, PLUTONIA_MAPS, TNT_MAPS } from './tables';
 import { MESSAGES } from './messages';
 
@@ -55,7 +59,8 @@ export function doomGameOf(s: DoomSave): DoomGame | null {
   return null;
 }
 
-export function openDoom(input: SaveInput, game: DoomGame): SaveDocument {
+export function openDoom(input: SaveInput, game: DoomGame, maps: DoomMapsPack | null = null): SaveDocument {
+  if (legacySniff(input.bytes)) return openLegacyDoom(input, game, maps);
   const s = parseDoomSave(input.bytes);
   const found = doomGameOf(s);
   if (found && found !== game) throw new Error(tr('dm.wrongGame', { game: found === 'doom' ? 'The Ultimate Doom' : 'Doom II' }));
@@ -111,6 +116,26 @@ export function openDoom(input: SaveInput, game: DoomGame): SaveDocument {
     }),
   ];
 
+  // ---- карта из набора WAD (по размеру мира), линии и объекты
+  const mapData = doomMapByWorld(maps, mapId, s.worldSize);
+  const world = mapData ? doomWorldOffsets(s, mapData.sectors.length / 5, mapData.lines) : null;
+  const lineFlags = (i: number) => s.dv.getInt16(world!.line(i), true), lineSpecial = (i: number) => s.dv.getInt16(world!.line(i) + 2, true);
+  const nLines = mapData ? mapData.lines.length / 7 : 0;
+  const seen = new Set<number>();
+  if (mapData) for (let i = 0; i < nLines; i++) if (lineFlags(i) & ML_MAPPED) seen.add(i);
+  const objects: DoomMapObject[] = [];
+  s.mobjs.forEach((m, i) => {
+    const kind = m.player ? 'player' : doomKind(m.type, m.flags);
+    if (!kind) return;
+    const o: DoomMapObject = { id: `m${i}`, kind, type: m.type, label: doomTypeName(m.type), x: m.x, y: m.y, angle: m.angle, active: true, edits: [] };
+    if (kind === 'enemy') { o.health = m.health; o.active = m.health > 0 && !(m.flags & 0x100000); if (o.active) o.edits!.push({ key: `rm:${i}`, label: tr('dm.map.remove') }); }
+    if (kind === 'item' || kind === 'supply' || kind === 'key') { o.edits!.push({ key: `pull:${i}`, label: tr('dm.map.pull') }, { key: `rm:${i}`, label: tr('dm.map.remove') }); o.stand = [m.x, m.y]; }
+    if (MOBJ_TYPES[m.type] === 'TELEPORTMAN') o.stand = [m.x, m.y];
+    if (!o.edits!.length) delete o.edits;
+    objects.push(o);
+  });
+  if (mapData) objects.push(...doomLineObjects(mapData, lineSpecial));
+
   const fields: EditFieldDef[] = [];
   if (pl) {
     const G = tr('dm.edit.player');
@@ -125,6 +150,9 @@ export function openDoom(input: SaveInput, game: DoomGame): SaveDocument {
     AMMO.forEach((a, i) => fields.push({ key: `maxammo:${i}`, group: tr('dm.ammo'), label: `${loc(a)}: ${tr('dm.ammo.col.max')}`, kind: 'int', value: pv(P.maxammo, i), min: 0, max: 9999 }));
     CARDS.forEach((c, i) => fields.push({ key: `card:${i}`, group: tr('dm.keys'), label: loc(c), kind: 'bool', value: pv(P.cards, i) ? 1 : 0 }));
   }
+  if (mo) ['X', 'Y'].forEach((a, i) => fields.push({ key: `pos:${i}`, group: tr('dm.edit.pos'), label: a, kind: 'int', value: Math.round(i ? mo.y : mo.x), min: -32768, max: 32767 }));
+  if (objects.some((o) => o.kind === 'enemy' && o.active)) fields.push({ key: 'rmall:monsters', group: tr('dm.edit.world'), label: tr('dm.map.rmall'), kind: 'bool', value: 0 });
+  for (const o of objects) for (const e of o.edits ?? []) fields.push({ key: e.key, group: tr(`dm.edit.kind.${o.kind}`), label: `${o.label} #${o.id.slice(1)} — ${e.label}`, kind: 'bool', value: 0 });
   fields.push({ key: 'skill', group: tr('dm.edit.game'), label: tr('dm.skill'), kind: 'int', value: s.skill, options: [0, 1, 2, 3, 4].map((v) => ({ value: v, label: tr(`dm.skill.${v}`) })) });
 
   const edit = createEditModel({
@@ -151,7 +179,35 @@ export function openDoom(input: SaveInput, game: DoomGame): SaveDocument {
           case 'skill': ed.u8(40, v); break;
         }
       }
-      return ed.out;
+      // ---- объекты и линии
+      const on = (k: string) => changed.has(k) && Number(values[k]) === 1;
+      const remove = new Set<number>();
+      if (on('rmall:monsters')) objects.forEach((o) => { if (o.kind === 'enemy' && o.active) remove.add(Number(o.id.slice(1))); });
+      for (const k of changed) if (k.startsWith('rm:') && on(k)) remove.add(Number(k.slice(3)));
+      // перенос игрока: к предмету (с его высотой и границами сектора) или в точку x, y
+      if (mo && ['pos:0', 'pos:1'].some((k) => changed.has(k))) {
+        const x = Number(values['pos:0']), y = Number(values['pos:1']);
+        const near = s.mobjs.find((m) => !m.player && Math.round(m.x) === x && Math.round(m.y) === y);
+        ed.i32(mo.at + M.x, x * 65536); ed.i32(mo.at + M.y, y * 65536);
+        for (const f of [M.momx, M.momy, M.momz]) ed.i32(mo.at + f, 0);
+        if (near) for (const f of [M.z, M.floorz, M.ceilingz]) ed.i32(mo.at + f, s.dv.getInt32(near.at + f, true));
+      }
+      for (const k of changed) {
+        if (!on(k)) continue;
+        const [op, n] = k.split(':') as [string, string];
+        if (op === 'pull' && mo && !remove.has(Number(n))) {
+          const m = s.mobjs[Number(n)]!;
+          for (const f of [M.x, M.y, M.z, M.floorz, M.ceilingz]) ed.i32(m.at + f, new DataView(ed.out.buffer).getInt32(mo.at + f, true));
+          for (const f of [M.momx, M.momy, M.momz]) ed.i32(m.at + f, 0);
+        } else if (op === 'unlock' && world) {
+          const sp = lineSpecial(Number(n)), to = KEY_DOORS[sp]?.[1];
+          if (to !== undefined) new DataView(ed.out.buffer).setInt16(world.line(Number(n)) + 2, to, true);
+        }
+      }
+      if (!remove.size) return ed.out;
+      const killed = [...remove].filter((i) => { const m = s.mobjs[i]!; return m.flags & MF_COUNTKILL && m.health > 0; }).length;
+      if (killed && pl) ed.i32(at + P.killcount, new DataView(ed.out.buffer).getInt32(at + P.killcount, true) + killed);
+      return rebuildDoomThinkers(s, ed.out, (i) => !remove.has(i));
     },
   });
 
@@ -191,7 +247,13 @@ export function openDoom(input: SaveInput, game: DoomGame): SaveDocument {
       { label: tr('dm.diag.game'), value: found ?? '—', ok: found ? true : null },
     ],
     edit,
-    extra: { doom: { game, episode: s.episode, map: s.map } },
+    extra: {
+      doom: { game, episode: s.episode, map: s.map },
+      doomMap: {
+        game, map: mapData, title: mapId + (mapName ? `: ${mapName}` : ''), kit: kitTitle(mapData), seen, objects,
+        teleport: mo ? ['pos:0', 'pos:1'] : undefined, note: mapData ? undefined : tr(maps ? 'dm.map.unknown' : 'dm.map.noPack'),
+      } satisfies DoomMapExtra,
+    },
     async snapshot() {
       const entities: SnapshotEntity[] = [
           { id: 'header', type: 'header', props: { map: mapId, skill: s.skill, leveltime: s.leveltime } },

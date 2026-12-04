@@ -1,0 +1,24 @@
+quake, quake2, doom, doom2, doom3: миникарты уровней с объектами из сейва и правка объектов
+
+Quake / Quake II:
+- quake-maps.gsvpack (79 карт: id1, hipnotic, rogue, dopa) и quake2-maps.gsvpack (72 карты: baseq2, xatrix, rogue),
+  tools/quake-pack/maps.py — прямо из .pak (BSP v29 / BSP2 / IBSP v38), растеризатор VTMB
+- doc.extra.quakeMap (форма HplMapExtra, zUp): игрок, монстры, предметы, ключи, двери, переходы; Quake II — все карты слота
+- правка: убрать, подобрать (предмет переносится в игрока), отпереть дверь (Quake), убрать всех монстров, перенести игрока;
+  Quake II пишет изменённые файлы слота через edit.outputs()
+- hpl: hplToPlan с zUp, stand / teleport у объектов карты
+
+Doom / Doom II:
+- doom-maps.gsvpack (162 карты: Doom, Doom II, TNT, Plutonia, NRFTL, Master Levels) — tools/doom-maps/maps.py из WAD
+- сейв 1.9: карта по размеру мира, мир читается точно (линии, special, ML_MAPPED); объекты на карте; правка: убрать
+  (список мыслителей собирается заново с выравниванием), подобрать, отпереть дверь с ключом, перенести игрока
+- сейвы Doom Legacy 1.3x («version 132»): формат выведен по сейвам E3M7, E3M8, MAP15 (разбор до конца и сборка байт
+  в байт): сетевые переменные, игрок, мир-отличия, объекты-отличия со ссылкой на вещь карты, свет; правка игрока и объектов
+- info.ts — mobjinfo из Chocolate Doom (doomednum, здоровье, флаги)
+
+Doom 3: Resurrection of Evil — сущности с полями _D3XP (как BFG, в обычном виде): объекты уровня на карте.
+
+Версии: quake, quake2, doom, doom2 0.1.4; doom3 0.1.6; all 0.1.7.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_013ErSvywkT4M7Hv6LVz23Ld

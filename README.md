@@ -57,13 +57,13 @@ const bytes = await doc.edit?.build();
 | `@gsrjs/amnesia-tdd` | Amnesia: The Dark Descent (built-in texts, en/ru) | `.sav` (HPL2 XML, also CRC + zlib) |
 | `@gsrjs/amnesia-amfp` | Amnesia: A Machine for Pigs | `.sav` (HPL2 XML) |
 | `@gsrjs/wolf3d` | Wolfenstein 3D | `SAVEGAM?.WL6` (DOS) |
-| `@gsrjs/doom` | The Ultimate Doom | `.dsg` (DOS v1.9) |
-| `@gsrjs/doom2` | Doom II, Final Doom | `.dsg` (DOS v1.9) |
-| `@gsrjs/quake` | Quake | `.sav` (text v5) |
-| `@gsrjs/quake2` | Quake II | `game.ssv`, `server.ssv`, `<map>.sav` (3.20) |
+| `@gsrjs/doom` | The Ultimate Doom (map geometry of all WADs built in) | `.dsg` (DOS v1.9, Doom Legacy 1.3x) |
+| `@gsrjs/doom2` | Doom II, Final Doom, No Rest for the Living, Master Levels | `.dsg` (DOS v1.9, Doom Legacy 1.3x) |
+| `@gsrjs/quake` | Quake (level plans built in) | `.sav` (text v5) |
+| `@gsrjs/quake2` | Quake II (level plans built in) | `game.ssv`, `server.ssv`, `<map>.sav` (3.20) |
 | `@gsrjs/rtcw` | Return to Castle Wolfenstein | `.svg` (single player, v13–18) |
 | `@gsrjs/realrtcw` | RealRTCW | `.svg` (header and player) |
-| `@gsrjs/doom3` | Doom 3, Resurrection of Evil | `.save` (header, read-only) |
+| `@gsrjs/doom3` | Doom 3, Resurrection of Evil (level plans built in) | `.save` (read-only) |
 | `@gsrjs/doom3-bfg` | DOOM 3: BFG Edition | `gamedata.save`, `game.details` (read-only) |
 | `@gsrjs/quake4` | Quake 4 | `.save` (header, read-only) |
 
@@ -87,13 +87,13 @@ What a save document holds for every game (`SaveDocument`: summary, stats, lists
 | Amnesia: The Dark Descent | `.sav` (HPL2 XML, also CRC + zlib) | ✅ health, sanity, lamp oil, tinderboxes, position, hard mode | ✅ | ✅ notes, diaries, quests | ✅ level plans (37 levels incl. Justine, built-in) with the player, enemies, items, keys, notes, doors, level doors; completion | — (the `.jpg` next to the save is not read) | ✅ English and Russian texts, item and note catalog | ✅ player values, hard mode, items, script variables; unlock doors, disable enemies, pick up items, add items (stacked like the game, tinderboxes and coins to the player), complete quests, add missing notes |
 | Amnesia: A Machine for Pigs | `.sav` (HPL2 XML) | ✅ health, infection, position | ✅ | ✅ notes, diaries, quests | ✅ as The Dark Descent (16 levels) | — | ✅ English and Russian texts, item and note catalog | ✅ as The Dark Descent |
 | Wolfenstein 3D | `SAVEGAM?.WL6` (DOS) | ✅ floor, score, lives, health, ammo, keys, weapons, kill / secret / treasure counts | ◐ weapons, keys | ◐ finished floor ratios | ◐ actors, items left, doors (tables) | — | — | ✅ with the checksum recomputed |
-| The Ultimate Doom | `.dsg` (DOS v1.9) | ✅ health, armor, kills, items, secrets, position | ✅ weapons, ammo and limits, keys, power-ups | — | ◐ monsters alive and dead, all things, sector specials (tables) | — | ✅ map names | ✅ player, weapons, ammo, keys, cheats, skill |
-| Doom II, Final Doom | `.dsg` (DOS v1.9) | ✅ as Doom | ✅ | — | ◐ as Doom | — | ✅ map names (Doom II, TNT, Plutonia) | ✅ as Doom |
-| Quake | `.sav` (text v5) | ✅ health, armor, weapon, kills, secrets, runes, position | ✅ weapons, ammo, keys, power-ups | — | ◐ every edict with its fields, QuakeC globals | — | — | ✅ player, items, skill, runes |
-| Quake II | `game.ssv`, `server.ssv`, `<map>.sav` | ✅ health, weapon, name | ✅ all items, ammo limits | ◐ help computer messages | ◐ kills, secrets, goals, map entities (table) | — | — | ✅ inventory, health, skill (each in its own file) |
+| The Ultimate Doom | `.dsg` (DOS v1.9; Doom Legacy 1.3x) | ✅ health, armor, kills, items, secrets, position | ✅ weapons, ammo and limits, keys, power-ups (Legacy: weapons, ammo) | — | ✅ level map from the WAD geometry, drawn like the automap (lines the player has seen are marked), with the player, monsters alive and dead, items, keys, key doors, exits; all things, sector specials | — | ✅ map names, geometry of every map (Doom, Doom II, TNT, Plutonia, NRFTL, Master Levels) | ✅ player, weapons, ammo, keys, cheats, skill, position (move to an item); remove monsters and items, pick items up, unlock key doors |
+| Doom II, Final Doom | `.dsg` (DOS v1.9; Doom Legacy 1.3x) | ✅ as Doom | ✅ | — | ✅ as Doom (the map set is told by the world size or the things the save refers to) | — | ✅ as Doom | ✅ as Doom |
+| Quake | `.sav` (text v5) | ✅ health, armor, weapon, kills, secrets, runes, position | ✅ weapons, ammo, keys, power-ups | — | ✅ level plans (79 maps: id1, Scourge of Armagon, Dissolution of Eternity, Dimension of the Past; built-in) with the player, monsters, items, keys, locked doors, exits, teleports; every edict with its fields, QuakeC globals | — | ✅ level plans | ✅ player, items, skill, runes, position (move to an object); remove monsters and items, pick items up (moved into the player — the game applies the pickup), unlock key doors |
+| Quake II | `game.ssv`, `server.ssv`, `<map>.sav` | ✅ health, weapon, name | ✅ all items, ammo limits | ◐ help computer messages | ✅ level plans (72 maps: base game, The Reckoning, Ground Zero; built-in) with the player, monsters (alive, dead), items, keys, doors, exits of every map in the slot; kills, secrets, goals, map entities | — | ✅ level plans | ✅ inventory, health, skill, position; remove monsters and items, pick items up — each change in its own slot file, saved together |
 | Return to Castle Wolfenstein | `.svg` (v13–18) | ✅ health, armor, weapon, position, play time | ✅ weapons with ammo and clips | — | ◐ map entities with AI and script names (table) | — | — | ✅ health, armor, ammo, clips |
 | RealRTCW | `.svg` | ◐ health, armor, weapon, position | ✅ weapons with ammo and clips | — | — | — | — | — |
-| Doom 3, Resurrection of Evil | `.save` + `.txt` | ◐ armor, data carried between maps, player position | ✅ weapons, ammo, items, PDAs, videos, e-mails | — | ✅ level plan (built-in, all maps) with the player, monsters (alive, killed, not spawned), people, items, doors, places, exit; object list by class | — | ✅ level plans | — |
+| Doom 3, Resurrection of Evil | `.save` + `.txt` | ◐ armor, data carried between maps, player position | ✅ weapons, ammo, items, PDAs, videos, e-mails | — | ✅ level plan (built-in, all maps) with the player, monsters (alive, killed, not spawned), people, items, doors, places, exit; object list by class (RoE entities carry the _D3XP fields) | — | ✅ level plans | — |
 | DOOM 3: BFG Edition | `gamedata.save`, `gamedata.strings`, `game.details` | ◐ episode, difficulty, play time | — | — | ◐ map and location, level plan with objects (not yet checked on real saves), object list by class | — | ✅ level plans (incl. The Lost Mission) | — |
 | Quake 4 | `.save` | ◐ armor, data carried between maps | ✅ weapons, ammo | — | ◐ object list by class | — | — | — |
 
@@ -113,7 +113,7 @@ gsr/
   scripts/             build-package.mjs (one package), build-packages.mjs (all, by dependency),
                        publish-packages.mjs (npm), jsr-config.mjs (deno.json for JSR), jsr-publish.mjs (JSR in batches)
   deno.json            Deno workspace for JSR (generated, like packages/*/deno.json)
-  tools/               builders of the built-in data packs: fnv-pack, soc-pack, vtmb-pack (+ maps.py, Python/numpy), hpl-pack, fnv-scan
+  tools/               builders of the built-in data packs: fnv-pack, soc-pack, vtmb-pack (+ maps.py, Python/numpy), hpl-pack, doom3-pack, quake-pack (Python/numpy, straight from the .pak files), doom-maps (map geometry from the WADs), fnv-scan
   docs/ARCHITECTURE.md design: layers, the game module API, the document model
   docs/VERSIONING.md   snapshots and save history
   tsconfig.base.json   shared TypeScript settings (customConditions: gsr-source)

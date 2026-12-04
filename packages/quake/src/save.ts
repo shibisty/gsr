@@ -7,7 +7,7 @@
 // Текст читается побайтно (latin1): смещения в тексте — смещения в файле, правка меняет только значения.
 
 export interface QPair { key: string; value: string; /** Положение значения (без кавычек). */ at: [number, number] }
-export interface QBlock { index: number; pairs: QPair[]; /** Положение закрывающей «}». */ close: number; free: boolean }
+export interface QBlock { index: number; pairs: QPair[]; /** Положение открывающей «{». */ open: number; /** Положение закрывающей «}». */ close: number; free: boolean }
 export interface QLine { text: string; at: [number, number] }
 
 export interface QuakeSave {
@@ -82,7 +82,7 @@ export function parseQuakeSave(bytes: Uint8Array): QuakeSave {
     for (;;) {
       const k = token();
       if (!k) throw new Error('Quake: блок не закрыт');
-      if (k.s === '}') return { index, pairs, close: k.at[0], free: pairs.length === 0 };
+      if (k.s === '}') return { index, pairs, open: open.at[0], close: k.at[0], free: pairs.length === 0 };
       const v = token();
       if (!v || v.s === '}') throw new Error(`Quake: у поля ${k.s} нет значения`);
       pairs.push({ key: k.s, value: v.s, at: v.at });
@@ -114,9 +114,13 @@ export class QuakeEditor {
     if (p) this.subs.push({ at: p.at, s: value.replace(/"/g, "'") });
     else this.subs.push({ at: [b.close, b.close], s: `"${key}" "${value.replace(/"/g, "'")}"\n` });
   }
+  /** Освободить edict: пустой блок «{\n}» (ED_ParseEdict помечает его свободным); прочие правки блока отбрасываются. */
+  clearBlock(b: QBlock): void { this.clears.push([b.open + 1, b.close]); }
+  private readonly clears: [number, number][] = [];
   build(): Uint8Array {
     const t = this.save.text;
-    const list = [...this.subs].sort((a, b) => a.at[0] - b.at[0] || a.at[1] - b.at[1]);
+    const inside = (at: [number, number]) => this.clears.some(([a, b]) => at[0] >= a && at[1] <= b);
+    const list = [...this.subs.filter((x) => !inside(x.at)), ...this.clears.map((at) => ({ at, s: '\n' }))].sort((a, b) => a.at[0] - b.at[0] || a.at[1] - b.at[1]);
     let out = '', pos = 0;
     for (const { at, s } of list) { out += t.slice(pos, at[0]) + s; pos = Math.max(pos, at[1]); }
     return latin1Bytes(out + t.slice(pos));

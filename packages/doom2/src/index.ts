@@ -15,19 +15,19 @@
  */
 // @gsrjs/doom2 — Doom II и Final Doom на коде @gsrjs/doom.
 import type { SaveGame } from '@gsrjs/core';
-import { DOOM_MESSAGES, doomSniff, openDoom } from '@gsrjs/doom';
+import { DOOM_MESSAGES, doomMaps, doomSniff, openDoom } from '@gsrjs/doom';
 
 export const doom2: SaveGame = {
   id: 'doom2',
   title: 'Doom II / Final Doom',
-  hint: 'Doom II, TNT, Plutonia (.dsg, DOS v1.9)',
+  hint: 'Doom II, TNT, Plutonia (.dsg, DOS v1.9, Doom Legacy)',
   group: 'id Software',
   icon: '😈',
   status: 'beta',
   extensions: ['dsg'],
   savesPath: 'папка игры (Steam: Doom 2\\base, …\\finaldoombase), файлы DOOMSAV0.DSG … DOOMSAV5.DSG',
   sniff: (head) => (doomSniff(head) ? 59 : 0),
-  open: async (input) => openDoom(input, 'doom2'),
+  open: async (input) => openDoom(input, 'doom2', await doomMaps.get()),
   i18n: { messages: DOOM_MESSAGES, en: { savesPath: 'game folder (Steam: Doom 2\\base, …\\finaldoombase), DOOMSAV0.DSG … DOOMSAV5.DSG' } },
 };
 

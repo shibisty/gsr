@@ -1,5 +1,5 @@
 /**
- * Quake II saves (3.20, the save slot folder: `game.ssv`, `server.ssv`, `<map>.sav`): the player (health, inventory, ammo limits, weapon), help computer messages, skill and server settings, map counters (kills, secrets, goals) and every map entity; editing of the inventory, health and skill.
+ * Quake II saves (3.20, the save slot folder: `game.ssv`, `server.ssv`, `<map>.sav`): the player (health, inventory, ammo limits, weapon), help computer messages, skill and server settings, map counters (kills, secrets, goals) and every map entity; a map (built-in plans of baseq2, xatrix and rogue) with the player, monsters, items, keys, doors and exits of every map in the slot; editing of the inventory, health, skill and position, removing monsters and items, picking items up.
  *
  * Part of gsr — Game Save Reader: https://github.com/shibisty/gsr
  *
@@ -18,6 +18,10 @@ import type { SaveGame } from '@gsrjs/core';
 import { openQuake2 } from './document';
 import { MESSAGES } from './messages';
 import { q2Kind } from './save';
+import { quakeMapsSource } from '@gsrjs/quake';
+
+/** Встроенный набор планов карт Quake II (baseq2, xatrix, rogue). */
+export const quake2Maps = quakeMapsSource(new URL('../data/quake2-maps.gsvpack', import.meta.url));
 
 export const quake2: SaveGame = {
   id: 'quake2',
@@ -29,12 +33,13 @@ export const quake2: SaveGame = {
   extensions: ['ssv', 'sav'],
   savesPath: 'папка игры\\baseq2\\save\\save0 … save15 (файлы слота: game.ssv, server.ssv, <карта>.sav)',
   sniff: (head, name) => { const k = q2Kind(name, head); return k === 'game' ? 75 : k === 'server' ? 70 : k === 'level' ? 72 : 0; },
-  open: async (input) => openQuake2(input),
+  open: async (input) => openQuake2(input, 'quake2', quake2Maps.get),
   i18n: { messages: MESSAGES, en: { hint: 'Quake II (game.ssv, server.ssv, <map>.sav)', savesPath: 'game folder\\baseq2\\save\\save0 … save15 (slot files: game.ssv, server.ssv, <map>.sav)' } },
 };
 
 export { openQuake2 } from './document';
 export { Q2_ITEMS, type Q2Item } from './items';
 export * from './save';
+export { q2Objects, q2Kind as q2ObjectKind, q2Name, q2MapOf, applyQ2World, Q2E } from './world';
 export { MESSAGES as QUAKE2_MESSAGES } from './messages';
 export default quake2;

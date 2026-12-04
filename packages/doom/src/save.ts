@@ -142,3 +142,31 @@ export class DoomEditor {
   i32(at: number, v: number): void { this.dv.setInt32(at, Math.trunc(v) | 0, true); }
   u8(at: number, v: number): void { this.out[at] = v & 0xff; }
 }
+
+/**
+ * Собрать файл заново с другим списком объектов: всё до мыслителей — из buf (с правками), затем объекты
+ * (tc_mobj + выравнивание по смещению в файле + mobj_t), tc_end, спецэффекты как были, tc_endspecials, 0x1D.
+ * keep — какие объекты оставить (по индексу в save.mobjs).
+ */
+export function rebuildDoomThinkers(save: DoomSave, buf: Uint8Array, keep: (i: number) => boolean): Uint8Array {
+  const start = save.worldAt + save.worldSize, size = save.layout.mobj;
+  const out: number[] = [];
+  const push = (b: Uint8Array) => { for (const x of b) out.push(x); };
+  const pad = () => { while ((start + out.length) & 3) out.push(0); };
+  save.mobjs.forEach((m, i) => { if (!keep(i)) return; out.push(1); pad(); push(buf.subarray(m.at, m.at + size)); });
+  out.push(0);
+  for (const sp of save.specials) { out.push(sp.kind); pad(); push(buf.subarray(sp.at, sp.at + save.layout.specials[sp.kind]!)); }
+  out.push(7, 0x1d);
+  const res = new Uint8Array(start + out.length);
+  res.set(buf.subarray(0, start));
+  res.set(out, start);
+  return res;
+}
+
+/** Смещения в мире 1.9 по карте: сектор i — 7 short, линия — 3 short и по 5 short на каждую сторону. */
+export function doomWorldOffsets(save: DoomSave, sectors: number, lines: Int16Array): { sector: (i: number) => number; line: (i: number) => number } {
+  const nl = lines.length / 7, lineAt = new Int32Array(nl);
+  let p = save.worldAt + sectors * 14;
+  for (let i = 0; i < nl; i++) { lineAt[i] = p; p += 6 + 10 * (1 + (lines[i * 7 + 6]! >= 0 ? 1 : 0)); }
+  return { sector: (i) => save.worldAt + i * 14, line: (i) => lineAt[i]! };
+}
