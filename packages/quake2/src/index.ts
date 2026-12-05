@@ -18,10 +18,10 @@ import type { SaveGame } from '@gsrjs/core';
 import { openQuake2 } from './document';
 import { MESSAGES } from './messages';
 import { q2Kind } from './save';
-import { quakeMapsSource } from '@gsrjs/quake';
+import { quakeMapsSource, type QuakeMapsSource } from '@gsrjs/quake';
 
 /** Встроенный набор планов карт Quake II (baseq2, xatrix, rogue). */
-export const quake2Maps = quakeMapsSource(new URL('../data/quake2-maps.gsvpack', import.meta.url));
+export const quake2Maps: QuakeMapsSource = quakeMapsSource(new URL('../data/quake2-maps.gsvpack', import.meta.url));
 
 export const quake2: SaveGame = {
   id: 'quake2',

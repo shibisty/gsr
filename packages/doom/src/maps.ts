@@ -65,7 +65,7 @@ export function doomMapsSource(url: URL): DoomMapsSource {
   };
 }
 /** Встроенный набор (общий для doom и doom2). */
-export const doomMaps = doomMapsSource(new URL('../data/doom-maps.gsvpack', import.meta.url));
+export const doomMaps: DoomMapsSource = doomMapsSource(new URL('../data/doom-maps.gsvpack', import.meta.url));
 
 /** Названия наборов для списка карт. */
 export const DOOM_KITS: Record<string, string> = {

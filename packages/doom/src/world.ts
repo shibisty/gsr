@@ -57,8 +57,8 @@ export const KEY_DOORS: Record<number, ['blue' | 'yellow' | 'red', number]> = {
   26: ['blue', 1], 27: ['yellow', 1], 28: ['red', 1], 32: ['blue', 31], 33: ['red', 31], 34: ['yellow', 31],
   99: ['blue', 114], 134: ['red', 114], 136: ['yellow', 114], 133: ['blue', 112], 135: ['red', 112], 137: ['yellow', 112],
 };
-export const EXITS = new Set([11, 51, 52, 124]);
-export const DOORS = new Set([1, 2, 3, 4, 16, 29, 31, 42, 46, 50, 61, 63, 75, 76, 86, 90, 103, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, ...Object.keys(KEY_DOORS).map(Number)]);
+export const EXITS: ReadonlySet<number> = new Set([11, 51, 52, 124]);
+export const DOORS: ReadonlySet<number> = new Set([1, 2, 3, 4, 16, 29, 31, 42, 46, 50, 61, 63, 75, 76, 86, 90, 103, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, ...Object.keys(KEY_DOORS).map(Number)]);
 
 const NAMES: Record<string, T> = {
   PLAYER: { ru: 'Игрок', en: 'Player' }, POSSESSED: { ru: 'Зомби', en: 'Zombieman' }, SHOTGUY: { ru: 'Сержант', en: 'Shotgun guy' }, VILE: { ru: 'Арчвайл', en: 'Arch-vile' },
@@ -116,8 +116,8 @@ export function doomMapByWorld(p: DoomMapsPack | null, name: string, world: numb
 }
 
 /** Флаг появления вещи на этой сложности в одиночной игре. */
-export const skillBit = (skill: number) => (skill <= 1 ? 1 : skill === 2 ? 2 : 4);
-export const thingSpawns = (opts: number, skill: number) => (opts & skillBit(skill)) !== 0 && (opts & 16) === 0;
+export const skillBit = (skill: number): number => (skill <= 1 ? 1 : skill === 2 ? 2 : 4);
+export const thingSpawns = (opts: number, skill: number): boolean => (opts & skillBit(skill)) !== 0 && (opts & 16) === 0;
 
 /** Точки линий для дверей и выходов: середина линии. */
 export function lineMid(m: DoomMapData, i: number): [number, number] {

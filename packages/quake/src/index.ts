@@ -18,10 +18,10 @@ import type { SaveGame } from '@gsrjs/core';
 import { openQuake } from './document';
 import { MESSAGES } from './messages';
 import { quakeSniff } from './save';
-import { quakeMapsSource } from './maps';
+import { quakeMapsSource, type QuakeMapsSource } from './maps';
 
 /** Встроенный набор планов уровней Quake (id1, hipnotic, rogue, dopa). */
-export const quakeMaps = quakeMapsSource(new URL('../data/quake-maps.gsvpack', import.meta.url));
+export const quakeMaps: QuakeMapsSource = quakeMapsSource(new URL('../data/quake-maps.gsvpack', import.meta.url));
 
 export const quake: SaveGame = {
   id: 'quake',
